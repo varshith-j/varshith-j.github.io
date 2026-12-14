@@ -298,6 +298,7 @@
   }
 
   var SPEED = 2.6;                     /* creature units a second, one pace */
+  var lastDist = 0, noProgress = 0;    /* guards against a target it cannot reach */
   var body = { x: 0, y: 0, z: 0.40, yaw: 0.4, vx: 0, vy: 0, bob: 0 };
   var hangY = 0;
   var state = 'rest', stateT = 1.2, stateLen = 2.2, hang = 0, hangAnchor = [0, 0, 0], locked = false;
@@ -413,7 +414,7 @@
     else if (s === 'prowl') stateLen = 0.9 + Math.random() * 1.1;
     else if (s === 'drop') stateLen = 2.6 + Math.random() * 1.8;
     else if (s === 'climb') stateLen = 1.7;
-    if (s === 'walk' || s === 'prowl') target = pickTarget();
+    if (s === 'walk' || s === 'prowl') { target = pickTarget(); lastDist = 1e9; noProgress = 0; }
     if (s === 'drop') { hangAnchor = [body.x, body.y, body.z]; hangY = body.y; }
     if (statusEl) statusEl.textContent = s;
   }
@@ -445,10 +446,16 @@
       var d = Math.hypot(dx, dy);
       if (d < 0.25) {
         if (pending) startDrop(); else setState('rest');
-      }
-      else {
+      } else if (d > lastDist - 0.0005 && ++noProgress > 2) {
+        /* the target is behind an edge it is already pinned against: it will
+           never get there, so pick somewhere it can actually walk to */
+        noProgress = 0;
+        pending = null;
+        setState('walk');
+      } else {
         vel.x = dx / d * speed; vel.y = dy / d * speed;
         body.x += vel.x * dt; body.y += vel.y * dt;
+        lastDist = d;
         var want = Math.atan2(vel.y, vel.x);
         var diff = ((want - body.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
         body.yaw += clamp(diff, -8 * dt, 8 * dt);
@@ -735,12 +742,13 @@
     var dt = Math.min(0.05, (ts - last) / 1000);
     last = ts;
     acc += dt;
+    beat = Date.now();
     if (acc >= (state === 'rest' ? REST_STEP : state === 'prowl' ? FAST_STEP : STEP)) {
       now += acc;
-      think(acc);
-      gait(acc);
+      var step = acc;
       acc = 0;
-      frame();
+      /* one bad frame is not the end of the walk */
+      try { think(step); gait(step); frame(); } catch (e) { }
     }
     raf = requestAnimationFrame(loop);
   }
@@ -772,8 +780,8 @@
   if (reduced) {
     /* one still frame, out of the way of the reading column */
     var b = bounds();
-    body.x = b.x * 0.8;
-    body.y = -b.y * 0.8;
+    body.x = b.x * 0.55;
+    body.y = -b.y * 0.25;
     resetLegs();
     if (statusEl) statusEl.textContent = 'still';
     frame();
@@ -781,22 +789,32 @@
     start();
   }
 
-  var visible = true;
-  if (window.IntersectionObserver) {
-    new IntersectionObserver(function (entries) {
-      visible = entries[0].isIntersecting;
-      if (visible && !dead) start(); else stop();
-    }, { threshold: 0.05 }).observe(host);
-  }
+  /* The layer is fixed to the viewport, so the only thing that should ever stop
+     the loop is the tab going into the background. An observer on a zero-size
+     element is not a reliable way to ask that question, and a stop it cannot
+     undo is exactly how a spider ends up frozen at an edge. */
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stop(); else if (visible && !dead) start();
+    if (document.hidden) stop(); else if (!dead && !reduced) start();
   });
+
+  /* and if the loop ever stops anyway, this starts it again */
+  var beat = 0;
+  setInterval(function () {
+    if (dead || reduced || document.hidden) return;
+    if (Date.now() - beat > 2500) {
+      running = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      start();
+    }
+  }, 2000);
 
   var resizeTimer = 0;
   function onResize() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       resize();
+      pending = null;
       resetLegs();
       if (!running) frame();
     }, 120);
@@ -830,6 +848,7 @@
       heading: function () { return startHeadingApproach(); },
       nav: function () { var p = navSpot(); if (!p) return false; setState('walk'); pending = null; stateLen = 14; target = p; return true; },
       ride: function (v) { ride = v; },
+      go: function (x, y) { setState('walk'); pending = null; target = { x: x, y: y }; stateLen = 99; return { x: x, y: y }; },
       segs: function () {
         var out = [], kn = [0, 0, 0], c = Math.cos(body.yaw), s = Math.sin(body.yaw);
         for (var i = 0; i < legs.length; i++) {
@@ -854,7 +873,7 @@
       state: function () { return state; },
       dump: function () {
         return {
-          err: gl.getError(), view: view, cam: cam,
+          err: gl.getError(), view: view, cam: cam, state: state, running: running, dead: dead, target: target, pending: !!pending, speed: Math.hypot(vel.x, vel.y),
           body: { x: body.x, y: body.y, z: body.z, yaw: body.yaw },
           legs: legs.map(function (l) { return { hip: l.hip, foot: [Math.round(l.foot[0] * 100) / 100, Math.round(l.foot[1] * 100) / 100, Math.round(l.foot[2] * 100) / 100], swing: Math.round(l.swing * 100) / 100 }; }),
           canvas: [canvas.width, canvas.height],
@@ -880,6 +899,7 @@
       heading: function () { return window.__spiders[0].heading(); },
       nav: function () { return window.__spiders[0].nav(); },
       ride: function (v) { window.__spiders.forEach(function (c) { c.ride(v); }); },
+      go: function (x, y) { return window.__spiders[0].go(x, y); },
       step: function (n) { window.__spiders.forEach(function (x) { x.step(n); }); },
       state: function () { return window.__spiders.map(function (x) { return x.state(); }); }
     };
