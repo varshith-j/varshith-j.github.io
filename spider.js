@@ -1,9 +1,11 @@
 /* ---------------------------------------------------------------------------
    The spider.
 
-   One low-poly spider, drawn with WebGL, living on a web of its own and doing
-   what it likes: resting, walking, prowling, dropping on a thread and climbing
-   back. Nothing here follows the pointer.
+   One low-poly spider that crawls over the page itself, in a layer fixed to
+   the viewport, and does what it likes: strolling, scuttling, dropping on a
+   thread and climbing back. Nothing here follows the pointer. It only ever
+   settles where there is no text: in the margins beside the column, or in the
+   corner on a phone. Over the column it keeps moving.
 
    Why WebGL rather than a sprite or CSS 3D: the creature has to turn, walk in
    any direction and be lit, and a pre-rendered sequence would fix the camera
@@ -258,30 +260,18 @@
 
   /* ------------------------------------------------------------------ web */
 
-  var webLines = [], webBuffer = gl.createBuffer(), threadBuffer = gl.createBuffer();
-  function buildWeb(halfW, halfH) {
-    webLines = [];
-    var spokes = 12, rings = 6, k, r, i, th, x, y;
-    for (k = 0; k < spokes; k++) {
-      th = (k / spokes) * Math.PI * 2 + 0.22;
-      webLines.push(0, 0, 0, Math.cos(th) * halfW * 0.98, Math.sin(th) * halfH * 0.98, 0);
-    }
-    for (r = 1; r <= rings; r++) {
-      var f = Math.pow(r / rings, 1.18);
-      for (i = 0; i < spokes; i++) {
-        th = (i / spokes) * Math.PI * 2 + 0.22;
-        var th2 = ((i + 1) / spokes) * Math.PI * 2 + 0.22;
-        x = Math.cos(th) * halfW * 0.98 * f; y = Math.sin(th) * halfH * 0.98 * f;
-        webLines.push(x, y, 0, Math.cos(th2) * halfW * 0.98 * f, Math.sin(th2) * halfH * 0.98 * f, 0);
-      }
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER, webBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(webLines), gl.STATIC_DRAW);
-  }
+  var webBuffer = gl.createBuffer(), threadBuffer = gl.createBuffer();
 
   /* ------------------------------------------------------------- creature */
 
-  var view = { halfW: 1.7, halfH: 1.5, eye: [0, 1.4, 2.4] };
+  /* ppu: creature units to pixels. ky: how much the tilted camera squashes the
+     page plane vertically, so world y and screen y line up. gapL/gapR are the
+     clear strips beside the text column, in units, where it is allowed to stop. */
+  var view = {
+    halfW: 20, halfH: 14, eye: [0, 1.4, 2.4], ppu: 28, ky: 0.78,
+    vw: 800, vh: 600, span: 60, size: 260, dropU: 4, gapL: null, gapR: null
+  };
+  var cam = { x: 0, y: 0 };
 
   var HIPS = [[0.24, 0.11], [0.10, 0.14], [-0.10, 0.14], [-0.24, 0.11]];
   var FEET = [[0.66, 0.56], [0.32, 0.80], [-0.20, 0.82], [-0.58, 0.60]];
@@ -301,12 +291,20 @@
   }
 
   var body = { x: 0, y: 0, z: 0.40, yaw: 0.4, vx: 0, vy: 0, bob: 0 };
+  var hangY = 0;
   var state = 'rest', stateT = 1.2, stateLen = 2.2, hang = 0, hangAnchor = [0, 0, 0], locked = false;
   var vel = { x: 0, y: 0 };
 
   function bounds() {
-    var w = view.halfW, h = view.halfH;
-    return { x: w * 0.62, y: h * 0.52 };
+    return { x: Math.max(0.5, view.halfW), y: Math.max(0.5, view.halfH) };
+  }
+
+  /* true when the creature is over a clear strip, not over the text column */
+  function safe(x) {
+    if (x === undefined) x = body.x;
+    if (view.gapL && x <= view.gapL.x1) return true;
+    if (view.gapR && x >= view.gapR.x0) return true;
+    return false;
   }
 
   function resetLegs() {
@@ -320,12 +318,18 @@
   }
 
   function pickTarget() {
-    var b = bounds();
+    var b = bounds(), gap = Math.random() < 0.5 ? view.gapL : view.gapR;
+    if (gap && Math.random() < 0.7) {
+      return { x: gap.x0 + Math.random() * (gap.x1 - gap.x0), y: (Math.random() * 2 - 1) * b.y };
+    }
     return { x: (Math.random() * 2 - 1) * b.x, y: (Math.random() * 2 - 1) * b.y };
   }
   var target = { x: 0, y: 0 };
 
   function setState(s) {
+    /* it never settles over a line of text: if there is no clear strip to rest
+       in, it keeps walking */
+    if (s === 'rest' && !safe()) s = 'walk';
     state = s;
     stateT = 0;
     if (s === 'rest') stateLen = 1.6 + Math.random() * 2.6;
@@ -334,7 +338,7 @@
     else if (s === 'drop') stateLen = 2.6 + Math.random() * 1.8;
     else if (s === 'climb') stateLen = 1.7;
     if (s === 'walk' || s === 'prowl') target = pickTarget();
-    if (s === 'drop') hangAnchor = [body.x, body.y, body.z];
+    if (s === 'drop') { hangAnchor = [body.x, body.y, body.z]; hangY = body.y; }
     if (statusEl) statusEl.textContent = s;
   }
 
@@ -343,26 +347,27 @@
     if (!locked && stateT >= stateLen) {
       var r = Math.random();
       if (state === 'rest') setState(r < 0.72 ? 'walk' : 'prowl');
-      else if (state === 'walk') setState(r < 0.34 ? 'rest' : r < 0.44 ? 'drop' : 'walk');
-      else if (state === 'prowl') setState(r < 0.7 ? 'rest' : 'walk');
+      else if (state === 'walk') setState(r < 0.3 && safe() ? 'rest' : r < 0.44 && safe() ? 'drop' : 'walk');
+      else if (state === 'prowl') setState(r < 0.6 && safe() ? 'rest' : 'walk');
       else if (state === 'drop') setState('climb');
       else setState(r < 0.6 ? 'rest' : 'walk');
     }
 
     var b = bounds(), speed = 0;
-    if (state === 'walk') speed = 0.34;
-    else if (state === 'prowl') speed = 0.78;
+    /* it strolls in the margins and scuttles when it is over the text */
+    if (state === 'walk') speed = safe() ? 2.4 : 7.0;
+    else if (state === 'prowl') speed = 8.5;
 
     if (speed > 0) {
       var dx = target.x - body.x, dy = target.y - body.y;
       var d = Math.hypot(dx, dy);
-      if (d < 0.12) { setState('rest'); }
+      if (d < 0.25) { setState(safe() ? 'rest' : 'walk'); }
       else {
         vel.x = dx / d * speed; vel.y = dy / d * speed;
         body.x += vel.x * dt; body.y += vel.y * dt;
         var want = Math.atan2(vel.y, vel.x);
         var diff = ((want - body.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-        body.yaw += clamp(diff, -6 * dt, 6 * dt);
+        body.yaw += clamp(diff, -8 * dt, 8 * dt);
       }
     } else {
       vel.x *= 0.86; vel.y *= 0.86;
@@ -379,18 +384,21 @@
     body.x = clamp(body.x, -b.x, b.x);
     body.y = clamp(body.y, -b.y, b.y);
 
-    /* the body sits high on the web, and hangs below it on a thread */
-    var dropY = -view.halfH * 0.86;
-    var dropZ = -0.55;
-    body.z = lerp(0.40, dropZ, hang);
-    var restY = body.y;
-    if (hang > 0) body.y = lerp(restY, dropY, hang);
+    /* it walks the page plane, and hangs straight down it on a thread */
+    body.z = lerp(0.40, -0.55, hang);
+    if (hang > 0) body.y = lerp(hangY, hangY - view.dropU, hang);
     body.bob = Math.sin(now * 1.7) * 0.012 * (1 - hang);
   }
 
   function gait(dt) {
     var c = Math.cos(body.yaw), s = Math.sin(body.yaw);
     var tuck = hang;
+    var sp = Math.hypot(vel.x, vel.y);
+    var fast = sp > 4.2;
+    var stride = 0.34 + sp * 0.06;
+    var lead = Math.min(0.85, 0.42 + sp * 0.07);
+    /* vel carries the speed, so take its direction and lead by a distance */
+    var ux = sp > 1e-4 ? vel.x / sp : 0, uy = sp > 1e-4 ? vel.y / sp : 0;
     var swinging = [0, 0];
     var i, lg;
     for (i = 0; i < legs.length; i++) if (legs[i].swing > 0) swinging[legs[i].group] = 1;
@@ -404,7 +412,7 @@
       if (tuck > 0.02) wz = lerp(0, body.z - 0.10, tuck);
 
       if (lg.swing > 0) {
-        lg.swing -= dt / lg.dur;
+        lg.swing -= dt / (lg.dur = fast ? 0.08 : 0.17);
         if (lg.swing <= 0) { lg.swing = 0; lg.foot = lg.to.slice(); }
         else {
           var t = 1 - lg.swing;
@@ -414,9 +422,13 @@
         }
       } else {
         var d = Math.hypot(lg.foot[0] - wx, lg.foot[1] - wy);
-        if (d > 0.30 && !swinging[lg.group]) {
+        /* the faster it goes, the further ahead the foot has to land, or the
+           legs drag behind the body like a mop */
+        /* at a scuttle the four-leg gait cannot keep up, so any leg that has
+           fallen behind steps rather than dragging */
+        if (d > stride && (fast || !swinging[lg.group])) {
           lg.from = lg.foot.slice();
-          lg.to = [wx + vel.x * 0.34, wy + vel.y * 0.34, wz];
+          lg.to = [wx + ux * lead, wy + uy * lead, wz];
           lg.swing = 1;
           swinging[lg.group] = 1;
         }
@@ -447,28 +459,66 @@
   var proj = m4(), viewM = m4(), model = m4(), normM = new Float32Array(9);
   var tmp = m4(), tmp2 = m4();
 
+  /* the column the text sits in, in viewport pixels, or null if there is none */
+  function columnRect() {
+    var el = document.querySelector('main') || document.querySelector('article');
+    if (!el) return null;
+    var r = el.getBoundingClientRect();
+    if (!r.width) return null;
+    return { x0: r.left, x1: r.right };
+  }
+
   function resize() {
-    var rect = canvas.getBoundingClientRect();
-    /* the figure is line art on black: 1.25x is sharp and halves the pixels */
+    var vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
+    /* a small creature: about 68 px across on a desktop, 46 on a phone */
+    var span = Math.min(76, Math.max(46, Math.min(vw, vh) * 0.08));
+    var size = Math.round(span * 4.2);
+    /* line art on black: 1.25x is sharp and keeps the pixels down */
     var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-    var w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+    var ppu = span / 2.4;
+    var dir = [0, 0.80, 1], dl = Math.hypot(dir[0], dir[1], dir[2]);
+
+    view.vw = vw; view.vh = vh; view.span = span; view.size = size;
+    view.ppu = ppu; view.ky = dir[2] / dl;
+
+    if (canvas.width !== Math.round(size * dpr) || canvas.height !== Math.round(size * dpr)) {
+      canvas.width = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
     }
-    /* one spider unit is about a third of the short side */
-    var ppu = Math.min(w, h) / 2.7;
-    view.halfW = (w / ppu) / 2;
-    view.halfH = (h / ppu) / 2;
+    canvas.style.width = size + 'px';
+    canvas.style.height = size + 'px';
+
+    /* the canvas is small, so the camera only ever frames a few units */
+    var halfH = size / 2 / ppu;
     var fov = 30 * Math.PI / 180;
-    var dist = (view.halfH * 1.06) / Math.tan(fov / 2);
-    var dir = [0, 0.80, 1];
-    var dl = Math.hypot(dir[0], dir[1], dir[2]);
+    var dist = (halfH * 1.06) / Math.tan(fov / 2);
     view.eye = [dir[0] / dl * dist, dir[1] / dl * dist, dir[2] / dl * dist];
-    perspective(fov, w / h, 0.1, 200, proj);
-    lookAt(view.eye, [0, 0, 0], [0, 1, 0], viewM);
-    buildWeb(view.halfW, view.halfH);
+    perspective(fov, 1, 0.1, 200, proj);
+
+    /* where it may walk, in units, and the clear strips beside the column */
+    view.halfW = Math.max(1, (vw / 2) / ppu - 1.0);
+    view.halfH = Math.max(1, (vh / 2) / (view.ky * ppu) - 1.0);
+    view.dropU = Math.min(110, span * 1.6) / (view.ky * ppu);
+    view.gapL = view.gapR = null;
+    var col = columnRect();
+    if (col) {
+      var cx = vw / 2;
+      var left = (col.x0 - cx) / ppu;
+      var right = (col.x1 - cx) / ppu;
+      if (left > 2.6) view.gapL = { x0: -view.halfW, x1: left - 1.0 };
+      if (view.halfW - right > 2.6) view.gapR = { x0: right + 1.0, x1: view.halfW };
+    }
     gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+
+  /* put the canvas where the creature is, so it can roam the whole page */
+  function place() {
+    cam.x = hang > 0 ? hangAnchor[0] : body.x;
+    cam.y = hang > 0 ? hangAnchor[1] : body.y;
+    var sx = view.vw / 2 + cam.x * view.ppu;
+    var sy = view.vh / 2 - cam.y * view.ky * view.ppu;
+    var half = view.size / 2;
+    canvas.style.transform = 'translate3d(' + Math.round(sx - half) + 'px,' + Math.round(sy - half) + 'px,0)';
   }
 
   function drawMesh(mesh, mat, base, rimPow, alpha) {
@@ -488,7 +538,7 @@
   }
 
   var BODY = [0.030, 0.011, 0.008];
-  var LEG = [0.115, 0.036, 0.024];
+  var LEG = [0.150, 0.048, 0.032];
   var RIM = [1.0, 0.314, 0.247];
 
   function drawBody() {
@@ -553,13 +603,15 @@
   }
 
   function frame() {
+    place();
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    drawLines(webLines.length, [0.94, 0.31, 0.25, 0.40], 1);
+    /* the eye rides above the creature, so it is drawn the same everywhere */
+    lookAt([cam.x, cam.y + view.eye[1], view.eye[2]], [cam.x, cam.y, 0], [0, 1, 0], viewM);
 
     gl.useProgram(lit);
     gl.uniformMatrix4fv(L.uProj, false, proj);
@@ -581,7 +633,7 @@
 
   var now = 0, last = 0, acc = 0, raf = 0, running = false, dead = false;
   /* 24 steps a second while it moves, 8 while it sits still */
-  var STEP = 1 / 24, REST_STEP = 1 / 8;
+  var STEP = 1 / 24, REST_STEP = 1 / 8, FAST_STEP = 1 / 30;
 
   function loop(ts) {
     if (!running) return;
@@ -589,7 +641,7 @@
     var dt = Math.min(0.05, (ts - last) / 1000);
     last = ts;
     acc += dt;
-    if (acc >= (state === 'rest' ? REST_STEP : STEP)) {
+    if (acc >= (state === 'rest' ? REST_STEP : state === 'prowl' ? FAST_STEP : STEP)) {
       now += acc;
       think(acc);
       gait(acc);
@@ -624,6 +676,11 @@
   resetLegs();
   target = pickTarget();
   if (reduced) {
+    /* one still frame, parked clear of the text */
+    var gap = view.gapR || view.gapL;
+    if (gap) { body.x = (gap.x0 + gap.x1) / 2; body.y = 0; }
+    else { body.x = bounds().x * 0.55; body.y = -bounds().y * 0.65; }
+    resetLegs();
     if (statusEl) statusEl.textContent = 'still';
     frame();
   } else {
@@ -675,11 +732,12 @@
       host: host,
       set: function (s) { setState(s); },
       lock: function (v) { locked = !!v; },
+      at: function (x, y) { body.x = x; body.y = y; resetLegs(); frame(); },
       step: function (n) { for (var i = 0; i < (n || 1); i++) { think(0.033); gait(0.033); } frame(); },
       state: function () { return state; },
       dump: function () {
         return {
-          web: webLines.length, err: gl.getError(), view: view,
+          err: gl.getError(), view: view, cam: cam, safe: safe(),
           body: { x: body.x, y: body.y, z: body.z, yaw: body.yaw },
           legs: legs.map(function (l) { return { hip: l.hip, foot: [Math.round(l.foot[0] * 100) / 100, Math.round(l.foot[1] * 100) / 100, Math.round(l.foot[2] * 100) / 100], swing: Math.round(l.swing * 100) / 100 }; }),
           canvas: [canvas.width, canvas.height],
@@ -704,6 +762,7 @@
     window.__spider = {
       set: function (s) { window.__spiders.forEach(function (x) { x.set(s); }); },
       lock: function (v) { window.__spiders.forEach(function (x) { x.lock(v); }); },
+      at: function (x, y) { window.__spiders.forEach(function (c) { c.at(x, y); }); },
       step: function (n) { window.__spiders.forEach(function (x) { x.step(n); }); },
       state: function () { return window.__spiders.map(function (x) { return x.state(); }); }
     };
