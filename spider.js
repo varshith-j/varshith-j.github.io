@@ -315,8 +315,152 @@
     }
   }
 
+  /* ------------------------------------------------------- the page itself */
+
+  /* The spider reads the page it is crawling on: the heading of the section in
+     view, the nav link for the page you are on, how you are scrolling, and
+     whether the gutter is wide enough to spin a web in. All of it is read on a
+     state change or a scroll, never per frame. */
+  var pending = null;              /* a heading to drop onto on arrival */
+  var dropLen = 1.2;               /* how far this drop goes, in units */
+  var ride = 0;                    /* impulse from scrolling back up */
+  var lastScrollY = window.pageYOffset || 0;
+  var lastScrollAt = Date.now();
+  var webEl = null, webSection = -1, lastCheck = 0;
+
+  function px(x, y) {              /* viewport pixels to creature units */
+    return { x: (x - view.vw / 2) / view.ppu, y: (view.vh / 2 - y) / (view.ky * view.ppu) };
+  }
+
+  function sectionIndex() {
+    var list = document.querySelectorAll('main h2, main h3'), idx = -1, mid = view.vh * 0.5;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].getBoundingClientRect().top < mid) idx = i;
+    }
+    return idx;
+  }
+
+  /* the heading of the section you are reading: the last one that has reached
+     the screen, whether or not it is near the top of it */
+  function currentHeading() {
+    var list = document.querySelectorAll('h1, h2, h3'), found = null;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i].getBoundingClientRect();
+      if (r.height > 0 && r.top < view.vh * 0.8 && r.bottom > 30) found = list[i];
+    }
+    return found;
+  }
+
+  /* the nav link for where you are: the current page on the inner pages, the
+     section you have scrolled into on the home page */
+  function navSpot() {
+    var a = document.querySelector('.nav a[aria-current="page"]');
+    if (!a) {
+      var links = document.querySelectorAll('.nav a[href^="#"]'), mid = view.vh * 0.5, hit = null;
+      for (var i = 0; i < links.length; i++) {
+        var href = links[i].getAttribute('href');
+        if (!href || href.length < 2) continue;
+        var el = document.getElementById(href.slice(1));
+        if (el && el.getBoundingClientRect().top < mid) hit = links[i];
+      }
+      a = hit;
+    }
+    if (!a) return null;
+    var r = a.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > view.vh * 0.4) return null;
+    return px(r.left + r.width * 0.5, r.top + r.height + 16);
+  }
+
+  function startHeadingApproach() {
+    var el = currentHeading();
+    if (!el) return false;
+    var b = bounds(), r = el.getBoundingClientRect(), p = px(r.left + 44, r.top - 10);
+    setState('walk');
+    pending = el;
+    stateLen = 14;                 /* it keeps going until it gets there */
+    target = { x: clamp(p.x, -b.x, b.x), y: body.y };
+    return true;
+  }
+
+  function startDrop() {
+    var el = pending;
+    pending = null;
+    hangAnchor = [body.x, body.y, body.z];
+    hangY = body.y;
+    dropLen = 1.2;
+    if (el) {
+      /* read the heading again: the page may have scrolled on the way over */
+      var want = px(0, el.getBoundingClientRect().top - 6).y;
+      dropLen = Math.max(0.7, Math.min(6, hangY - want));
+    }
+    setState('drop');
+    stateLen = 2.4;
+  }
+
+  /* ---- the web ---- */
+
+  function gutterWidth() {
+    var col = document.querySelector('main');
+    if (!col) return 0;
+    return Math.max(0, view.vw - col.getBoundingClientRect().right);
+  }
+
+  function spinWeb() {
+    if (webEl || reduced || dead) return false;
+    var size = Math.min(190, Math.floor(gutterWidth() * 0.78));
+    if (size < 130) return false;
+    var c = size / 2, spokes = 11, rings = 5, i, k, d = '';
+    for (i = 0; i < spokes; i++) {
+      var a = (i / spokes) * Math.PI * 2 + 0.27;
+      d += 'M' + c.toFixed(1) + ' ' + c.toFixed(1) + 'L' +
+           (c + Math.cos(a) * (c - 2)).toFixed(1) + ' ' + (c + Math.sin(a) * (c - 2)).toFixed(1);
+    }
+    for (k = 1; k <= rings; k++) {
+      var f = Math.pow(k / rings, 1.2) * (c - 2);
+      for (i = 0; i < spokes; i++) {
+        var a1 = (i / spokes) * Math.PI * 2 + 0.27, a2 = ((i + 1) / spokes) * Math.PI * 2 + 0.27;
+        d += 'M' + (c + Math.cos(a1) * f).toFixed(1) + ' ' + (c + Math.sin(a1) * f).toFixed(1) +
+             'L' + (c + Math.cos(a2) * f).toFixed(1) + ' ' + (c + Math.sin(a2) * f).toFixed(1);
+      }
+    }
+    webEl = document.createElement('div');
+    webEl.className = 'spider-web';
+    webEl.setAttribute('aria-hidden', 'true');
+    webEl.style.width = size + 'px';
+    webEl.style.height = size + 'px';
+    webEl.innerHTML = '<svg viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '">' +
+      '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
+    host.appendChild(webEl);
+    var el = webEl;
+    requestAnimationFrame(function () { if (el) el.classList.add('on'); });
+    var r = webEl.getBoundingClientRect(), p = px(r.left + r.width / 2, r.top + r.height / 2);
+    setState('walk');
+    target = { x: p.x, y: p.y };
+    return true;
+  }
+
+  function takeWebDown() {
+    if (!webEl) return;
+    var el = webEl;
+    webEl = null;
+    el.classList.remove('on');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
+  }
+
+  /* the page scrolling back up sends it down the screen */
+  window.addEventListener('scroll', function () {
+    var y = window.pageYOffset || 0, d = y - lastScrollY;
+    lastScrollY = y;
+    lastScrollAt = Date.now();
+    if (d < 0) ride = Math.min(2.6, ride + (-d) * 0.6 / (view.ky * view.ppu));
+    if (webEl && Math.abs(d) > 140) takeWebDown();
+  }, { passive: true });
+
   function pickTarget() {
-    var b = bounds();
+    var b = bounds(), nav = navSpot();
+    if (nav && Math.random() < 0.45) {
+      return { x: clamp(nav.x, -b.x, b.x), y: clamp(nav.y, -b.y, b.y) };
+    }
     return { x: (Math.random() * 2 - 1) * b.x, y: (Math.random() * 2 - 1) * b.y };
   }
   var target = { x: 0, y: 0 };
@@ -336,13 +480,20 @@
 
   function think(dt) {
     stateT += dt;
-    if (!locked && stateT >= stateLen) {
+    if (!locked && stateT >= stateLen && !pending) {
       var r = Math.random();
-      if (state === 'rest') setState(r < 0.72 ? 'walk' : 'prowl');
-      else if (state === 'walk') setState(r < 0.34 ? 'rest' : r < 0.44 ? 'drop' : 'walk');
-      else if (state === 'prowl') setState(r < 0.6 ? 'rest' : 'walk');
-      else if (state === 'drop') setState('climb');
-      else setState(r < 0.6 ? 'rest' : 'walk');
+      if (state === 'rest') {
+        if (r < 0.45 && startHeadingApproach()) { /* off to a heading */ }
+        else setState(r < 0.8 ? 'walk' : 'prowl');
+      } else if (state === 'walk') {
+        setState(r < 0.3 ? 'rest' : 'walk');
+      } else if (state === 'prowl') {
+        setState(r < 0.6 ? 'rest' : 'walk');
+      } else if (state === 'drop') {
+        setState('climb');
+      } else {
+        setState(r < 0.6 ? 'rest' : 'walk');
+      }
     }
 
     var b = bounds(), speed = 0;
@@ -352,7 +503,9 @@
     if (speed > 0) {
       var dx = target.x - body.x, dy = target.y - body.y;
       var d = Math.hypot(dx, dy);
-      if (d < 0.25) { setState('rest'); }
+      if (d < 0.25) {
+        if (pending) startDrop(); else setState('rest');
+      }
       else {
         vel.x = dx / d * speed; vel.y = dy / d * speed;
         body.x += vel.x * dt; body.y += vel.y * dt;
@@ -377,7 +530,14 @@
 
     /* it walks the page plane, and hangs straight down it on a thread */
     body.z = lerp(0.40, -0.55, hang);
-    if (hang > 0) body.y = lerp(hangY, hangY - view.dropU, hang);
+    if (hang > 0) body.y = lerp(hangY, hangY - dropLen, hang);
+
+    /* scrolled back up: it runs down the screen against the page */
+    if (ride > 0.001) {
+      var step = Math.min(ride, dt * 6);
+      body.y -= step;
+      ride -= step;
+    }
     /* it rises and settles twice a cycle, once for each set of feet landing */
     body.bob = Math.sin(phase * Math.PI * 4) * 0.022 * (1 - hang);
   }
@@ -490,7 +650,6 @@
     /* the whole viewport, less a leg's reach at the edges */
     view.halfW = Math.max(1, (vw / 2) / ppu - 1.0);
     view.halfH = Math.max(1, (vh / 2) / (view.ky * ppu) - 1.0);
-    view.dropU = Math.min(96, span * 1.3) / (view.ky * ppu);
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
 
@@ -626,6 +785,16 @@
     acc += dt;
     if (acc >= (state === 'rest' ? REST_STEP : state === 'prowl' ? FAST_STEP : STEP)) {
       now += acc;
+      if (now - lastCheck > 1) {
+        lastCheck = now;
+        if (!dead && !reduced && !locked) {
+          var sec = sectionIndex();
+          if (webEl && sec !== webSection) takeWebDown();
+          else if (!webEl && sec >= 0 && Date.now() - lastScrollAt > 7000) {
+            if (spinWeb()) webSection = sec;
+          }
+        }
+      }
       think(acc);
       gait(acc);
       acc = 0;
@@ -686,6 +855,7 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       resize();
+      takeWebDown();
       resetLegs();
       if (!running) frame();
     }, 120);
@@ -698,6 +868,7 @@
       if (dead) {
         /* stop where it stands: the last frame stays on screen, still */
         stop();
+        takeWebDown();
         if (statusEl) statusEl.textContent = 'killed';
         killBtn.textContent = 'revive';
         killBtn.setAttribute('aria-pressed', 'true');
@@ -716,6 +887,10 @@
       set: function (s) { setState(s); },
       lock: function (v) { locked = !!v; },
       at: function (x, y) { body.x = x; body.y = y; resetLegs(); frame(); },
+      heading: function () { return startHeadingApproach(); },
+      nav: function () { var p = navSpot(); if (!p) return false; setState('walk'); pending = null; stateLen = 14; target = p; return true; },
+      web: function () { return spinWeb(); },
+      ride: function (v) { ride = v; },
       step: function (n) { for (var i = 0; i < (n || 1); i++) { think(0.033); gait(0.033); } frame(); },
       state: function () { return state; },
       dump: function () {
@@ -743,6 +918,10 @@
       set: function (s) { window.__spiders.forEach(function (x) { x.set(s); }); },
       lock: function (v) { window.__spiders.forEach(function (x) { x.lock(v); }); },
       at: function (x, y) { window.__spiders.forEach(function (c) { c.at(x, y); }); },
+      heading: function () { return window.__spiders[0].heading(); },
+      nav: function () { return window.__spiders[0].nav(); },
+      web: function () { return window.__spiders[0].web(); },
+      ride: function (v) { window.__spiders.forEach(function (c) { c.ride(v); }); },
       step: function (n) { window.__spiders.forEach(function (x) { x.step(n); }); },
       state: function () { return window.__spiders.map(function (x) { return x.state(); }); }
     };
