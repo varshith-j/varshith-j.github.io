@@ -22,7 +22,13 @@
 
   var hosts = document.querySelectorAll('[data-spider]');
   if (!hosts.length) return;
-  for (var hi = 0; hi < hosts.length; hi++) build(hosts[hi]);
+  /* Nothing touches WebGL until the page has loaded and settled. Creating the
+     context and compiling the shaders is the only real cost this adds, and it
+     has no business landing in the middle of the first paint. */
+  function later(fn) { setTimeout(fn, 1600); }
+  later(function () {
+    for (var hi = 0; hi < hosts.length; hi++) build(hosts[hi]);
+  });
 
   function build(host) {
   var canvas = host.querySelector('[data-spider-canvas]');
@@ -730,12 +736,7 @@
   else window.addEventListener('load', function () { idle(boot); }, { once: true });
   }
 
-  /* the shader compiles and the first frames are the only real cost this adds,
-     so they wait until the page has loaded and settled rather than landing in
-     the middle of the first paint */
-  function idle(fn) {
-    setTimeout(fn, 1600);
-  }
+  function idle(fn) { fn(); }
 
   if (window.__spiderDebug) {
     window.__spider = {
