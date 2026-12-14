@@ -2,8 +2,8 @@
 
 Source for https://varshith-j.github.io/.
 
-Static HTML and CSS, plus one small hand-written script for the spider. No framework, no build step
-on the server, and no third-party requests: the one font is self-hosted.
+Static HTML and CSS, plus two small hand-written scripts: the spider and a scroll reveal. No
+framework, no build step on the server, and no third-party requests: the one font is self-hosted.
 
 Pushing to `main` publishes. GitHub Pages serves this repository's `main` branch at
 https://varshith-j.github.io/, and a push is usually live within half a minute.
@@ -31,6 +31,9 @@ https://varshith-j.github.io/, and a push is usually live within half a minute.
   top of it.
 - `resume/resume.html` is the source for `Jakkaraju_Varshith_Resume.pdf`, which is what the site
   links. The HTML is marked noindex: it is a build source, not a page.
+- `motion.js` is the scroll reveal: a section fades up as it comes into view, and pages cross fade
+  where the browser supports cross-document view transitions. If it does not load, or scripts are
+  blocked, the page shows everything at once.
 - `spider.js` is the spider: a small WebGL creature that crawls over the page itself. It is the
   only script on the site, it loads `defer`, and every page works with it switched off. Plain ES5
   in one file, no library, no network access. See "The spider" below.
