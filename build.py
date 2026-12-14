@@ -174,6 +174,13 @@ def structured_data(entries):
     return f'<script type="application/ld+json">\n{body}\n</script>'
 
 
+def absolute(url):
+    """A link in the data may be a page on this site; the feed needs the full URL."""
+    if url.startswith(("http://", "https://", "mailto:")):
+        return url
+    return f"{SITE}/{url.lstrip('/')}"
+
+
 def rfc822(iso_date):
     d = datetime.datetime.fromisoformat(iso_date).replace(tzinfo=datetime.timezone.utc)
     return email.utils.format_datetime(d)
@@ -194,7 +201,7 @@ def render_feed(entries, updated):
     for entry in entries:
         anchor = f'{PAGE_URL}#{slug(entry["title"])}'
         links = entry.get("links") or []
-        link = links[0]["url"] if links else anchor
+        link = absolute(links[0]["url"]) if links else anchor
         summary = entry.get("summary", "")
         tags = entry.get("tags") or []
         body = summary

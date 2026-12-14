@@ -9,7 +9,7 @@
     <atom:link href="https://varshith-j.github.io/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Project NULL: self-deletion on Windows 11 24H2 and 25H2</title>
-      <link>https://github.com/Varshith-JV-1410/Project-NULL</link>
+      <link>https://varshith-j.github.io/project-null.html</link>
       <guid isPermaLink="false">https://varshith-j.github.io/tldr.html#project-null-self-deletion-on-windows-11-24h2-and-25h2</guid>
       <pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate>
       <description>One piece of work in two forms. Project NULL is the research and the tooling: Windows 11 24H2 broke the standard self-deletion technique, so files looked deleted but stayed recoverable, and the repo carries the POSIX-semantics method that still removes a file completely, with a forensic check that it is really gone and detection guidance for defenders. Phantom Code is the Nullcon Goa 2026 talk that presented it, with Vivek Joshi: what changed in the NTFS driver, and how the deletion chains into stealth injection. [Windows internals] [Evasion] [C++] [Python]</description>

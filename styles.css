@@ -269,6 +269,38 @@ h1 {
   margin-right: 12px;
 }
 
+/* ---------------- code ---------------- */
+
+code {
+  font-family: inherit;
+  font-size: 0.94em;
+  color: var(--fg);
+  background: var(--code-bg);
+  border: 1px solid var(--rule-soft);
+  border-radius: 3px;
+  padding: 0.05em 0.35em;
+}
+
+pre {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--code-bg);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--rule);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  tab-size: 2;
+}
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: var(--fg-body);
+}
+
 /* ---------------- sections ---------------- */
 
 .section {
@@ -624,6 +656,15 @@ h3 a:hover { border-bottom-color: currentColor; }
   .section { padding: 12px 0 0; }
   a { border-bottom: none; }
   .anchor { display: none; }
+  /* a printed page cannot be clicked: print the address of every external link */
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8.5pt;
+    color: #444;
+    overflow-wrap: anywhere;
+  }
+  .row, .entry, .line-rows li, pre { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
   .entry-more, .entry-lede.is-folded { display: none; }
   /* paper gets the name once, never a copy caught mid-glitch */
   .slice { display: none; }
