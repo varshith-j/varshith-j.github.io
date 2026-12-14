@@ -46,25 +46,12 @@
         <p class="when"><time datetime="2026-10-12">2026/10/12</time></p>
         <div class="row-main">
           <h3><a href="https://github.com/Varshith-JV-1410/Project-NULL">Project NULL: self-deletion on Windows 11 24H2 and 25H2</a> <span class="kind">research</span></h3>
-          <p>Windows 11 24H2 broke the standard self-deletion technique: files looked deleted but stayed recoverable. This is the write-up and code for the POSIX-semantics method that still removes a file completely, plus the detection guidance that came out of it. Presented at Nullcon Goa 2026.</p>
+          <p>One piece of work in two forms. Project NULL is the research and the tooling: Windows 11 24H2 broke the standard self-deletion technique, so files looked deleted but stayed recoverable, and the repo carries the POSIX-semantics method that still removes a file completely, with a forensic check that it is really gone and detection guidance for defenders. Phantom Code is the Nullcon Goa 2026 talk that presented it, with Vivek Joshi: what changed in the NTFS driver, and how the deletion chains into stealth injection.</p>
           <p class="stack">Windows internals · Evasion · C++ · Python</p>
           <p class="row-links">
-            <a href="https://github.com/Varshith-JV-1410/Project-NULL">repository</a>
-            <a href="https://nullcon.net/talk/phantom-code-evading-windows-11-25h2-through-posix-based-self-deletion-and-stealth-injection/">nullcon talk</a>
-            <a href="https://github.com/Varshith-JV-1410/Presentations/blob/main/Nullcon26/Phantom_Code.pdf">slides</a>
-          </p>
-        </div>
-      </li>
-      <li class="entry">
-        <p class="when"><time datetime="2026-03-01">2026/03/01</time></p>
-        <div class="row-main">
-          <h3><a href="https://nullcon.net/talk/phantom-code-evading-windows-11-25h2-through-posix-based-self-deletion-and-stealth-injection/">Phantom Code, Nullcon Goa 2026</a> <span class="kind">talk</span></h3>
-          <p>Evading Windows 11 25H2 through POSIX-based self-deletion and stealth injection. The talk walks through what changed in the NTFS driver, how the FILE_DISPOSITION_POSIX_SEMANTICS flag gets around it, and how the technique chains into process injection. With Vivek Joshi.</p>
-          <p class="stack">Conference talk · Windows exploitation</p>
-          <p class="row-links">
-            <a href="https://nullcon.net/talk/phantom-code-evading-windows-11-25h2-through-posix-based-self-deletion-and-stealth-injection/">talk page</a>
-            <a href="https://nullcon.net/speaker/jakkaraju-varshith/">speaker profile</a>
-            <a href="https://github.com/Varshith-JV-1410/Presentations/blob/main/Nullcon26/Phantom_Code.pdf">slides</a>
+            <a href="https://github.com/Varshith-JV-1410/Project-NULL">the repo</a>
+            <a href="https://nullcon.net/talk/phantom-code-evading-windows-11-25h2-through-posix-based-self-deletion-and-stealth-injection/">the talk</a>
+            <a href="https://github.com/Varshith-JV-1410/Presentations/blob/main/Nullcon26/Phantom_Code.pdf">the slides</a>
           </p>
         </div>
       </li>
@@ -75,7 +62,7 @@
           <p>A desktop tool for the first static pass on a Windows executable: hashes, PE headers and sections, strings, hex view, YARA rule matching and a VirusTotal lookup by hash, in one window and without running the file.</p>
           <p class="stack">Malware analysis · Python · YARA</p>
           <p class="row-links">
-            <a href="https://github.com/Varshith-JV-1410/Malware_Analysis_Tool">repository</a>
+            <a href="https://github.com/Varshith-JV-1410/Malware_Analysis_Tool">the repo</a>
           </p>
         </div>
       </li>
