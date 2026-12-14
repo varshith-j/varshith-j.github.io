@@ -295,6 +295,15 @@ h3 a:hover { border-bottom-color: currentColor; }
 .row-main > p { margin: 6px 0 0; max-width: 68ch; }
 .row-main > h3 + p { margin-top: 4px; }
 
+/* on the now page the rows sit straight under the h1, so their titles are h2
+   and carry the h3 size */
+.row-main > h2 {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+}
+.row-main > h2 + p { margin-top: 4px; }
+
 .sub {
   color: var(--fg-dim);
   font-size: var(--fs-small);
