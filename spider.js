@@ -913,11 +913,15 @@
           var hip = [body.x + lg.hip[0] * c - lg.hip[1] * s,
                      body.y + lg.hip[0] * s + lg.hip[1] * c,
                      body.z + body.bob - 0.02];
-          knee(hip, lg.foot, kn);
+          var dx = lg.foot[0] - hip[0], dy = lg.foot[1] - hip[1], dz = lg.foot[2] - hip[2];
+          var dd = Math.hypot(dx, dy, dz) || 0.001;
+          var kk = dd > REACH ? REACH / dd : 1;
+          var fa = [hip[0] + dx * kk, hip[1] + dy * kk, hip[2] + dz * kk];
+          knee(hip, fa, kn);
           out.push({
             fem: Math.hypot(kn[0] - hip[0], kn[1] - hip[1], kn[2] - hip[2]),
-            tib: Math.hypot(lg.foot[0] - kn[0], lg.foot[1] - kn[1], lg.foot[2] - kn[2]),
-            reach: Math.hypot(lg.foot[0] - hip[0], lg.foot[1] - hip[1], lg.foot[2] - hip[2])
+            tib: Math.hypot(fa[0] - kn[0], fa[1] - kn[1], fa[2] - kn[2]),
+            reach: dd
           });
         }
         return out;
