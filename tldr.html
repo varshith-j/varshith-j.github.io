@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLDR | Jakkaraju Varshith</title>
+<meta name="description" content="Malware analysis reports, research write-ups, projects and tools by Jakkaraju Varshith, in one list.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000000'/%3E%3Ctext x='50' y='69' font-family='monospace' font-size='50' font-weight='700' fill='%23f0503f' text-anchor='middle'%3EJV%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="fonts/jetbrains-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <p class="prompt"><span class="sigil">~</span> cat tldr</p>
+  <h1>TLDR</h1>
+  <p class="tagline">Everything I have written up or built, newest first.</p>
+  <nav class="nav" aria-label="Sections">
+    <a href="index.html#work">work</a>
+    <a href="tldr.html" aria-current="page">tldr</a>
+    <a href="index.html#talks">talks</a>
+    <a href="index.html#experience">experience</a>
+    <a href="index.html#skills">skills</a>
+    <a href="index.html#certifications">certs</a>
+    <a href="index.html#contact">contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <div class="tldr-head">
+    <p>
+      Malware analysis reports, research write-ups, tools and the projects behind the talks.
+      Each entry links to the source, the repository or the file.
+    </p>
+    <p class="tldr-meta">last updated <time datetime="2026-12-14">2026/12/14</time></p>
+  </div>
+
+  <section class="section">
+    <ul class="entry-list">
+      <li class="entry">
+        <p class="when"><time datetime="2026-10-12">2026/10/12</time></p>
+        <div class="row-main">
+          <h3><a href="https://github.com/Varshith-JV-1410/Project-NULL">Project NULL: self-deletion on Windows 11 24H2 and 25H2</a> <span class="kind">research</span></h3>
+          <p>Windows 11 24H2 broke the standard self-deletion technique: files looked deleted but stayed recoverable. This is the write-up and code for the POSIX-semantics method that still removes a file completely, plus the detection guidance that came out of it. Presented at Nullcon Goa 2026.</p>
+          <p class="stack">Windows internals · Evasion · C++ · Python</p>
+          <p class="row-links">
+            <a href="https://github.com/Varshith-JV-1410/Project-NULL">repository</a>
+            <a href="https://nullcon.net/talk/phantom-code-evading-windows-11-25h2-through-posix-based-self-deletion-and-stealth-injection/">nullcon talk</a>
+            <a href="https://github.com/Varshith-JV-1410/Presentations/blob/main/Nullcon26/Phantom_Code.pdf">slides</a>
+          </p>
+        </div>
+      </li>
+      <li class="entry">
+        <p class="when"><time datetime="2026-03-01">2026/03/01</time></p>
+        <div class="row-main">
+          <h3><a href="https://nullcon.net/talk/phantom-code-evading-windows-11-25h2-through-posix-based-self-deletion-and-stealth-injection/">Phantom Code, Nullcon Goa 2026</a> <span class="kind">talk</span></h3>
+          <p>Evading Windows 11 25H2 through POSIX-based self-deletion and stealth injection. The talk walks through what changed in the NTFS driver, how the FILE_DISPOSITION_POSIX_SEMANTICS flag gets around it, and how the technique chains into process injection. With Vivek Joshi.</p>
+          <p class="stack">Conference talk · Windows exploitation</p>
+          <p class="row-links">
+            <a href="https://nullcon.net/talk/phantom-code-evading-windows-11-25h2-through-posix-based-self-deletion-and-stealth-injection/">talk page</a>
+            <a href="https://nullcon.net/speaker/jakkaraju-varshith/">speaker profile</a>
+            <a href="https://github.com/Varshith-JV-1410/Presentations/blob/main/Nullcon26/Phantom_Code.pdf">slides</a>
+          </p>
+        </div>
+      </li>
+      <li class="entry">
+        <p class="when"><time datetime="2025-02-20">2025/02/20</time></p>
+        <div class="row-main">
+          <h3><a href="https://github.com/Varshith-JV-1410/Malware_Analysis_Tool">Advanced PE Static Analyzer</a> <span class="kind">tool</span></h3>
+          <p>A desktop tool for the first static pass on a Windows executable: hashes, PE headers and sections, strings, hex view, YARA rule matching and a VirusTotal lookup by hash, in one window and without running the file.</p>
+          <p class="stack">Malware analysis · Python · YARA</p>
+          <p class="row-links">
+            <a href="https://github.com/Varshith-JV-1410/Malware_Analysis_Tool">repository</a>
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Jakkaraju Varshith · 2026</p>
+  <p><a href="https://github.com/varshith-j/varshith-j.github.io">source for this site</a></p>
+</footer>
+
+</body>
+</html>

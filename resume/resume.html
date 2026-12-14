@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jakkaraju Varshith, Resume</title>
+<style>
+  @page { size: A4; margin: 8mm 13mm; }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 9.1pt;
+    line-height: 1.25;
+    color: #14181f;
+  }
+
+  a { color: #14181f; text-decoration: none; }
+
+  h1 {
+    margin: 0;
+    font-size: 19pt;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .role {
+    margin: 2px 0 0;
+    font-size: 10pt;
+    color: #3d4756;
+  }
+
+  .contact {
+    margin: 5px 0 0;
+    font-size: 8.6pt;
+    color: #3d4756;
+  }
+  .contact span { margin: 0 7px; }
+  .contact span:first-child { margin-left: 0; }
+
+  h2 {
+    margin: 6px 0 3px;
+    font-size: 9pt;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: #0b4f9e;
+    border-bottom: 1px solid #d3dae4;
+    padding-bottom: 3px;
+  }
+
+  p { margin: 0 0 4px; }
+
+  ul { margin: 0; padding-left: 15px; }
+  li { margin-bottom: 1px; }
+
+  .job { margin-bottom: 4px; }
+  .job:last-child { margin-bottom: 0; }
+
+  .job-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .job-title { font-weight: 650; }
+
+  .when {
+    font-size: 8.6pt;
+    color: #5b6674;
+    white-space: nowrap;
+  }
+
+  .org { font-size: 9.2pt; color: #3d4756; }
+
+  .entry { margin-bottom: 3px; }
+  .entry:last-child { margin-bottom: 0; }
+
+  .entry-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .entry-title { font-weight: 600; }
+
+  .muted { color: #3d4756; }
+  .sep { color: #98a2b0; margin: 0 5px; }
+
+  .cols { display: flex; gap: 22px; }
+  .cols > div { flex: 1 1 0; }
+
+  .tight li { margin-bottom: 1px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Jakkaraju Varshith</h1>
+  <p class="role">Security researcher: Windows exploitation, red team tooling and DFIR</p>
+  <p class="contact">
+    <span>varshith14.jakkaraju@gmail.com</span>
+    <span>linkedin.com/in/jakkaraju-varshith</span>
+    <span>github.com/Varshith-JV-1410</span>
+  </p>
+</header>
+
+<h2>Profile</h2>
+<p>
+  Security researcher working on Windows internals, offensive tooling and digital forensics.
+  Presented POSIX-based self-deletion research at Nullcon Goa 2026. Currently a Security Research and
+  Innovation Professional at the Data Security Council of India.
+</p>
+
+<h2>Experience</h2>
+
+<div class="job">
+  <div class="job-line">
+    <span class="job-title">Security Research and Innovation Professional</span>
+    <span class="when">Aug 2026 to present</span>
+  </div>
+  <div class="org">Data Security Council of India, Noida</div>
+</div>
+
+<div class="job">
+  <div class="job-line">
+    <span class="job-title">Project Assistant</span>
+    <span class="when">Jan 2026 to Jul 2026</span>
+  </div>
+  <div class="org">C3iHub, IIT Kanpur</div>
+</div>
+
+<div class="job">
+  <div class="job-line">
+    <span class="job-title">Red Teamer</span>
+    <span class="when">2024 to 2026</span>
+  </div>
+  <div class="org">Rashtriya Raksha University</div>
+  <ul>
+    <li>Red team operator across internal and external live-fire exercises run through the university.</li>
+  </ul>
+</div>
+
+<div class="job">
+  <div class="job-line">
+    <span class="job-title">Training assistant, national cyber exercises</span>
+    <span class="when">2024 to 2025</span>
+  </div>
+  <div class="org">Bharat NCX 2025, CII-SECX 2025, Bharat NCX 2024</div>
+  <ul>
+    <li>Red teamer and AI in cybersecurity training assistant at Bharat NCX 2025 and CII-SECX 2025.</li>
+    <li>Blue teamer and DFIR training assistant at Bharat NCX 2024.</li>
+  </ul>
+</div>
+
+<h2>Talks</h2>
+<div class="entry">
+  <div class="entry-line">
+    <span class="entry-title">Phantom Code: Evading Windows 11 25H2 Through POSIX-Based Self-Deletion and Stealth Injection</span>
+    <span class="when">Mar 2026</span>
+  </div>
+  <div class="muted">Nullcon Goa 2026, BITS Goa. With Vivek Joshi, Rashtriya Raksha University.</div>
+</div>
+
+<h2>Selected work</h2>
+
+<div class="entry">
+  <div class="entry-line">
+    <span class="entry-title">Project NULL</span>
+    <span class="when">github.com/Varshith-JV-1410/Project-NULL</span>
+  </div>
+  <ul class="tight">
+    <li>Self-deletion on Windows 11 24H2 and 25H2 using the <span class="muted">FILE_DISPOSITION_POSIX_SEMANTICS</span> flag, after tracing the NTFS driver change that broke the previous technique.</li>
+    <li>Chains into injection into explorer.exe, with the payload carried as emoji steganography and encrypted with AES-256.</li>
+    <li>Ships detection guidance for defenders. C++ and Python.</li>
+  </ul>
+</div>
+
+<div class="entry">
+  <div class="entry-line">
+    <span class="entry-title">MCP servers for security tooling</span>
+    <span class="when">source private</span>
+  </div>
+  <ul class="tight">
+    <li>MCP servers for Volatility3 (memory forensics, batch execution), IDA Pro (reverse engineering, multi-instance), Impacket (offensive automation) and Havoc C2 (payload generation and command execution).</li>
+  </ul>
+</div>
+
+<div class="entry">
+  <div class="entry-line">
+    <span class="entry-title">Advanced PE Static Analyzer</span>
+    <span class="when">github.com/Varshith-JV-1410/Malware_Analysis_Tool</span>
+  </div>
+  <ul class="tight">
+    <li>Desktop tool for the first static pass on a Windows executable: hashes, PE headers and sections, strings, hex view, YARA matching and a VirusTotal lookup by hash. Python and Tkinter.</li>
+  </ul>
+</div>
+
+<h2>Recognition</h2>
+<ul class="tight">
+  <li><strong>Winner, EY-DSCI National Cybersecurity Hackathon 2025.</strong> Team FORENSEEK, 480 teams, AISS 2025, New Delhi.</li>
+  <li><strong>Grand Finalist, Smart India Hackathon 2024.</strong> Government of India.</li>
+  <li><strong>1st Runner-up, Kurukshetra Hackathon (System Security Research).</strong> DRDO, DIA-SVPCoE.</li>
+  <li><strong>1st Place, CodeArena 2.0.</strong> SIH 2025 internal hackathon, Rashtriya Raksha University.</li>
+</ul>
+
+<h2>Skills</h2>
+<div class="cols">
+  <div>
+    <p><strong>Offensive security.</strong> Red team operations, Windows exploitation, process injection and evasion, exploit development, C2 operations, threat emulation, MITRE ATT&amp;CK.</p>
+    <p><strong>Forensics and IR.</strong> DFIR, memory forensics, Windows forensics, threat hunting, Volatility3, Belkasoft, MITRE D3FEND.</p>
+  </div>
+  <div>
+    <p><strong>Malware and reversing.</strong> Malware analysis, reverse engineering, IDA Pro, Ghidra, x64dbg, YARA, malware development.</p>
+    <p><strong>Engineering.</strong> Python, C and C++, Assembly, PowerShell, Bash, MCP servers, AI-assisted automation.</p>
+  </div>
+</div>
+
+<h2>Certifications</h2>
+<div class="cols">
+  <div>
+    <ul class="tight">
+      <li>Certified Red Team: CredOps Infiltrator, CyberWarFare Labs, Nov 2025</li>
+      <li>Certified Red Team Analyst, CyberWarFare Labs, Nov 2025</li>
+      <li>Certified Red Team Infrastructure Developer, CyberWarFare Labs, Sep 2025</li>
+      <li>ISO/IEC 27001:2022 Lead Auditor, Mastermind Assurance, Aug 2025 to Aug 2028</li>
+      <li>Microsoft Cybersecurity Architect, Microsoft, Jun 2025</li>
+    </ul>
+  </div>
+  <div>
+    <ul class="tight">
+      <li>Certified Network Security Practitioner, with Merit, The SecOps Group, Feb 2025</li>
+      <li>Windows Forensics with Belkasoft, Belkasoft, Feb 2025</li>
+      <li>Beyond the Basics: Advanced Digital Forensics, Belkasoft, Feb 2025</li>
+      <li>Certified Binary Fuzzing and Reversing Professional, The SecOps Group, in progress</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Education</h2>
+<p><strong>M.Sc Cyber Security and Digital Forensics</strong>, Rashtriya Raksha University, Gandhinagar, GPA 7.32<span class="sep">·</span><span class="when">2024 to 2026</span></p>
+<p><strong>B.Sc (Hons) Forensic Science</strong>, G.D. Goenka University, GPA 8.37<span class="sep">·</span><span class="when">2021 to 2024</span></p>
+
+</body>
+</html>
