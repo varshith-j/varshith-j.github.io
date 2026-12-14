@@ -88,14 +88,14 @@ It lives in a layer fixed to the viewport, so it stays where it is while the pag
 and the canvas it draws into is a small box moved with a transform. Nothing on the page reserves
 space for it, so it cannot shift the layout, and it takes no clicks: links under it stay links.
 
-It only ever settles where there is no text, in the clear strips beside the column on a wide screen
-or in a corner on a phone. Over the column it keeps moving, at about twice its strolling speed, so
-it crosses a line rather than sitting on it. It stops when the tab is hidden, the `kill` button in
-the corner stops it where it stands, and under `prefers-reduced-motion: reduce` it is drawn once,
-parked clear of the text, and never moves. Print hides it.
+It goes wherever it likes, edge to edge and top to bottom, at one steady walking pace, and it
+settles wherever it happens to stop, including on top of a line of text. It stops when the tab is
+hidden, the `kill` button in the corner stops it where it stands, and under
+`prefers-reduced-motion: reduce` it is drawn once, parked in the bottom corner, and never moves.
+Print hides it.
 
-If you change it, keep three things true: no network requests, nothing that stops over body text,
-and the frame cost low. It renders at up to 1.25x pixel density and 24 steps a second, 30 while it
+If you change it, keep three things true: no network requests, nothing that takes a click away
+from the page, and the frame cost low. It renders at up to 1.25x pixel density and 24 steps a second, 30 while it
 is hurrying and 8 while it rests, in a canvas about 300px square.
 
 ## Preview locally

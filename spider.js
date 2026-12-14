@@ -3,9 +3,9 @@
 
    One low-poly spider that crawls over the page itself, in a layer fixed to
    the viewport, and does what it likes: strolling, scuttling, dropping on a
-   thread and climbing back. Nothing here follows the pointer. It only ever
-   settles where there is no text: in the margins beside the column, or in the
-   corner on a phone. Over the column it keeps moving.
+   thread and climbing back. Nothing here follows the pointer. It goes wherever
+   it likes on the page, edge to edge, and stops wherever it happens to stop,
+   including on top of a line of text.
 
    Why WebGL rather than a sprite or CSS 3D: the creature has to turn, walk in
    any direction and be lit, and a pre-rendered sequence would fix the camera
@@ -265,11 +265,10 @@
   /* ------------------------------------------------------------- creature */
 
   /* ppu: creature units to pixels. ky: how much the tilted camera squashes the
-     page plane vertically, so world y and screen y line up. gapL/gapR are the
-     clear strips beside the text column, in units, where it is allowed to stop. */
+     page plane vertically, so world y and screen y line up. */
   var view = {
     halfW: 20, halfH: 14, eye: [0, 1.4, 2.4], ppu: 28, ky: 0.78,
-    vw: 800, vh: 600, span: 60, size: 260, dropU: 4, gapL: null, gapR: null
+    vw: 800, vh: 600, span: 60, size: 260, dropU: 4
   };
   var cam = { x: 0, y: 0 };
 
@@ -290,6 +289,7 @@
     }
   }
 
+  var SPEED = 3.4;                     /* creature units a second, one pace */
   var body = { x: 0, y: 0, z: 0.40, yaw: 0.4, vx: 0, vy: 0, bob: 0 };
   var hangY = 0;
   var state = 'rest', stateT = 1.2, stateLen = 2.2, hang = 0, hangAnchor = [0, 0, 0], locked = false;
@@ -297,14 +297,6 @@
 
   function bounds() {
     return { x: Math.max(0.5, view.halfW), y: Math.max(0.5, view.halfH) };
-  }
-
-  /* true when the creature is over a clear strip, not over the text column */
-  function safe(x) {
-    if (x === undefined) x = body.x;
-    if (view.gapL && x <= view.gapL.x1) return true;
-    if (view.gapR && x >= view.gapR.x0) return true;
-    return false;
   }
 
   function resetLegs() {
@@ -318,18 +310,12 @@
   }
 
   function pickTarget() {
-    var b = bounds(), gap = Math.random() < 0.5 ? view.gapL : view.gapR;
-    if (gap && Math.random() < 0.7) {
-      return { x: gap.x0 + Math.random() * (gap.x1 - gap.x0), y: (Math.random() * 2 - 1) * b.y };
-    }
+    var b = bounds();
     return { x: (Math.random() * 2 - 1) * b.x, y: (Math.random() * 2 - 1) * b.y };
   }
   var target = { x: 0, y: 0 };
 
   function setState(s) {
-    /* it never settles over a line of text: if there is no clear strip to rest
-       in, it keeps walking */
-    if (s === 'rest' && !safe()) s = 'walk';
     state = s;
     stateT = 0;
     if (s === 'rest') stateLen = 1.6 + Math.random() * 2.6;
@@ -347,21 +333,20 @@
     if (!locked && stateT >= stateLen) {
       var r = Math.random();
       if (state === 'rest') setState(r < 0.72 ? 'walk' : 'prowl');
-      else if (state === 'walk') setState(r < 0.3 && safe() ? 'rest' : r < 0.44 && safe() ? 'drop' : 'walk');
-      else if (state === 'prowl') setState(r < 0.6 && safe() ? 'rest' : 'walk');
+      else if (state === 'walk') setState(r < 0.34 ? 'rest' : r < 0.44 ? 'drop' : 'walk');
+      else if (state === 'prowl') setState(r < 0.6 ? 'rest' : 'walk');
       else if (state === 'drop') setState('climb');
       else setState(r < 0.6 ? 'rest' : 'walk');
     }
 
     var b = bounds(), speed = 0;
-    /* it strolls in the margins and scuttles when it is over the text */
-    if (state === 'walk') speed = safe() ? 2.4 : 7.0;
-    else if (state === 'prowl') speed = 8.5;
+    /* one steady walk, wherever it is */
+    if (state === 'walk' || state === 'prowl') speed = SPEED;
 
     if (speed > 0) {
       var dx = target.x - body.x, dy = target.y - body.y;
       var d = Math.hypot(dx, dy);
-      if (d < 0.25) { setState(safe() ? 'rest' : 'walk'); }
+      if (d < 0.25) { setState('rest'); }
       else {
         vel.x = dx / d * speed; vel.y = dy / d * speed;
         body.x += vel.x * dt; body.y += vel.y * dt;
@@ -459,15 +444,6 @@
   var proj = m4(), viewM = m4(), model = m4(), normM = new Float32Array(9);
   var tmp = m4(), tmp2 = m4();
 
-  /* the column the text sits in, in viewport pixels, or null if there is none */
-  function columnRect() {
-    var el = document.querySelector('main') || document.querySelector('article');
-    if (!el) return null;
-    var r = el.getBoundingClientRect();
-    if (!r.width) return null;
-    return { x0: r.left, x1: r.right };
-  }
-
   function resize() {
     var vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
     /* a small creature: about 68 px across on a desktop, 46 on a phone */
@@ -495,19 +471,10 @@
     view.eye = [dir[0] / dl * dist, dir[1] / dl * dist, dir[2] / dl * dist];
     perspective(fov, 1, 0.1, 200, proj);
 
-    /* where it may walk, in units, and the clear strips beside the column */
+    /* the whole viewport, less a leg's reach at the edges */
     view.halfW = Math.max(1, (vw / 2) / ppu - 1.0);
     view.halfH = Math.max(1, (vh / 2) / (view.ky * ppu) - 1.0);
     view.dropU = Math.min(110, span * 1.6) / (view.ky * ppu);
-    view.gapL = view.gapR = null;
-    var col = columnRect();
-    if (col) {
-      var cx = vw / 2;
-      var left = (col.x0 - cx) / ppu;
-      var right = (col.x1 - cx) / ppu;
-      if (left > 2.6) view.gapL = { x0: -view.halfW, x1: left - 1.0 };
-      if (view.halfW - right > 2.6) view.gapR = { x0: right + 1.0, x1: view.halfW };
-    }
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
 
@@ -676,10 +643,10 @@
   resetLegs();
   target = pickTarget();
   if (reduced) {
-    /* one still frame, parked clear of the text */
-    var gap = view.gapR || view.gapL;
-    if (gap) { body.x = (gap.x0 + gap.x1) / 2; body.y = 0; }
-    else { body.x = bounds().x * 0.55; body.y = -bounds().y * 0.65; }
+    /* one still frame, out of the way of the reading column */
+    var b = bounds();
+    body.x = b.x * 0.8;
+    body.y = -b.y * 0.8;
     resetLegs();
     if (statusEl) statusEl.textContent = 'still';
     frame();
@@ -737,7 +704,7 @@
       state: function () { return state; },
       dump: function () {
         return {
-          err: gl.getError(), view: view, cam: cam, safe: safe(),
+          err: gl.getError(), view: view, cam: cam,
           body: { x: body.x, y: body.y, z: body.z, yaw: body.yaw },
           legs: legs.map(function (l) { return { hip: l.hip, foot: [Math.round(l.foot[0] * 100) / 100, Math.round(l.foot[1] * 100) / 100, Math.round(l.foot[2] * 100) / 100], swing: Math.round(l.swing * 100) / 100 }; }),
           canvas: [canvas.width, canvas.height],
