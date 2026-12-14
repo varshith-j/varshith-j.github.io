@@ -279,8 +279,11 @@
   var cam = { x: 0, y: 0 };
 
   var HIPS = [[0.24, 0.11], [0.10, 0.14], [-0.10, 0.14], [-0.24, 0.11]];
-  var FEET = [[0.66, 0.56], [0.32, 0.80], [-0.20, 0.82], [-0.58, 0.60]];
-  var FEMUR = 0.50, TIBIA = 0.62;
+  /* feet planted closer in than before, so the legs stay bent through the whole
+     step instead of reaching out straight at the end of the stance */
+  var FEET = [[0.46, 0.40], [0.24, 0.56], [-0.16, 0.58], [-0.40, 0.42]];
+  var FEMUR = 0.46, TIBIA = 0.54;
+  var REACH = FEMUR + TIBIA - 0.02;
 
   var legs = [];
   for (var side = 1; side >= -1; side -= 2) {
@@ -295,7 +298,7 @@
     }
   }
 
-  var SPEED = 3.4;                     /* creature units a second, one pace */
+  var SPEED = 2.6;                     /* creature units a second, one pace */
   var body = { x: 0, y: 0, z: 0.40, yaw: 0.4, vx: 0, vy: 0, bob: 0 };
   var hangY = 0;
   var state = 'rest', stateT = 1.2, stateLen = 2.2, hang = 0, hangAnchor = [0, 0, 0], locked = false;
@@ -548,7 +551,7 @@
      down. The phase advances with distance walked rather than with time, so
      the feet keep pace with the body at any speed instead of being dragged,
      and each foot stays exactly where it landed while the body passes it. */
-  var STRIDE = 1.1, DUTY = 0.6, LIFT = 0.30, phase = 0;
+  var STRIDE = 0.62, DUTY = 0.6, LIFT = 0.24, phase = 0;
 
   function gait(dt) {
     var c = Math.cos(body.yaw), s = Math.sin(body.yaw);
@@ -597,12 +600,17 @@
     }
   }
 
+  /* Two fixed segments, femur and tibia, meeting at a knee. Given the hip and
+     the point the foot is heading for, this puts the knee where both segments
+     keep their length: the triangle is solved, never stretched. */
   function knee(hip, foot, out) {
     var ux = foot[0] - hip[0], uy = foot[1] - hip[1], uz = foot[2] - hip[2];
     var d = Math.hypot(ux, uy, uz) || 0.001;
-    d = clamp(d, 0.16, FEMUR + TIBIA - 0.03);
+    /* a unit direction from the real distance, and a triangle solved at a
+       distance the two segments can actually span */
     ux /= d; uy /= d; uz /= d;
-    var a = (FEMUR * FEMUR - TIBIA * TIBIA + d * d) / (2 * d);
+    var d2 = clamp(d, Math.abs(FEMUR - TIBIA) + 0.02, REACH);
+    var a = (FEMUR * FEMUR - TIBIA * TIBIA + d2 * d2) / (2 * d2);
     var hh = Math.sqrt(Math.max(0, FEMUR * FEMUR - a * a));
     /* perpendicular to the leg, in the up direction */
     var px = -ux * uz, py = -uy * uz, pz = 1 - uz * uz;
@@ -699,23 +707,30 @@
     }
   }
 
+  var footAt = [0, 0, 0];
+
   function drawLegs() {
     var kn = [0, 0, 0], dir = [0, 0, 0], hip = [0, 0, 0];
+    var c = Math.cos(body.yaw), s = Math.sin(body.yaw);
     for (var i = 0; i < legs.length; i++) {
       var lg = legs[i];
-      var hx = lg.hip[0], hy = lg.hip[1];
-      var c = Math.cos(body.yaw), s = Math.sin(body.yaw);
-      hip[0] = body.x + hx * c - hy * s;
-      hip[1] = body.y + hx * s + hy * c;
+      hip[0] = body.x + lg.hip[0] * c - lg.hip[1] * s;
+      hip[1] = body.y + lg.hip[0] * s + lg.hip[1] * c;
       hip[2] = body.z + body.bob - 0.02;
-      knee(hip, lg.foot, kn);
+      /* if the plant point is out of reach, draw the foot at the edge of it:
+         a leg never grows to get there */
+      var dx = lg.foot[0] - hip[0], dy = lg.foot[1] - hip[1], dz = lg.foot[2] - hip[2];
+      var dd = Math.hypot(dx, dy, dz) || 0.001;
+      var k = dd > REACH ? REACH / dd : 1;
+      footAt[0] = hip[0] + dx * k;
+      footAt[1] = hip[1] + dy * k;
+      footAt[2] = hip[2] + dz * k;
+      knee(hip, footAt, kn);
       dir[0] = kn[0] - hip[0]; dir[1] = kn[1] - hip[1]; dir[2] = kn[2] - hip[2];
-      var len = Math.hypot(dir[0], dir[1], dir[2]);
-      placeY(hip, dir, 0.055, len, model);
+      placeY(hip, dir, 0.055, FEMUR, model);
       drawMesh(tube, model, LEG, 1.15, 1);
-      dir[0] = lg.foot[0] - kn[0]; dir[1] = lg.foot[1] - kn[1]; dir[2] = lg.foot[2] - kn[2];
-      len = Math.hypot(dir[0], dir[1], dir[2]);
-      placeY(kn, dir, 0.034, len, model);
+      dir[0] = footAt[0] - kn[0]; dir[1] = footAt[1] - kn[1]; dir[2] = footAt[2] - kn[2];
+      placeY(kn, dir, 0.034, TIBIA, model);
       drawMesh(tube, model, LEG, 1.0, 1);
     }
   }
@@ -891,6 +906,22 @@
       nav: function () { var p = navSpot(); if (!p) return false; setState('walk'); pending = null; stateLen = 14; target = p; return true; },
       web: function () { return spinWeb(); },
       ride: function (v) { ride = v; },
+      segs: function () {
+        var out = [], kn = [0, 0, 0], c = Math.cos(body.yaw), s = Math.sin(body.yaw);
+        for (var i = 0; i < legs.length; i++) {
+          var lg = legs[i];
+          var hip = [body.x + lg.hip[0] * c - lg.hip[1] * s,
+                     body.y + lg.hip[0] * s + lg.hip[1] * c,
+                     body.z + body.bob - 0.02];
+          knee(hip, lg.foot, kn);
+          out.push({
+            fem: Math.hypot(kn[0] - hip[0], kn[1] - hip[1], kn[2] - hip[2]),
+            tib: Math.hypot(lg.foot[0] - kn[0], lg.foot[1] - kn[1], lg.foot[2] - kn[2]),
+            reach: Math.hypot(lg.foot[0] - hip[0], lg.foot[1] - hip[1], lg.foot[2] - hip[2])
+          });
+        }
+        return out;
+      },
       step: function (n) { for (var i = 0; i < (n || 1); i++) { think(0.033); gait(0.033); } frame(); },
       state: function () { return state; },
       dump: function () {
