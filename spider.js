@@ -299,6 +299,7 @@
 
   var SPEED = 2.6;                     /* creature units a second, one pace */
   var lastDist = 0, noProgress = 0;    /* guards against a target it cannot reach */
+  var beat = 0;                        /* last time the loop ran, for the watchdog */
   var body = { x: 0, y: 0, z: 0.40, yaw: 0.4, vx: 0, vy: 0, bob: 0 };
   var hangY = 0;
   var state = 'rest', stateT = 1.2, stateLen = 2.2, hang = 0, hangAnchor = [0, 0, 0], locked = false;
@@ -798,7 +799,6 @@
   });
 
   /* and if the loop ever stops anyway, this starts it again */
-  var beat = 0;
   setInterval(function () {
     if (dead || reduced || document.hidden) return;
     if (Date.now() - beat > 2500) {
@@ -829,10 +829,12 @@
         stop();
         if (statusEl) statusEl.textContent = 'killed';
         killBtn.textContent = 'revive';
+        killBtn.setAttribute('aria-label', 'revive spider');
         killBtn.setAttribute('aria-pressed', 'true');
       } else {
         if (statusEl) statusEl.textContent = state;
         killBtn.textContent = 'kill';
+        killBtn.setAttribute('aria-label', 'kill spider');
         killBtn.setAttribute('aria-pressed', 'false');
         if (reduced) frame(); else start();
       }
