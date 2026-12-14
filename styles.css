@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------
    Jakkaraju Varshith, portfolio
-   One stylesheet, one monospace family, no JavaScript.
+   One stylesheet, one monospace family, and one small script for the
+   spider, which is the only JavaScript on the site.
    JetBrains Mono is self-hosted and subset to the characters used
    here (about 5 KB per weight), so there is no third-party request
    and no web font swap. Licence: SIL Open Font License 1.1,
@@ -633,6 +634,82 @@ h3 a:hover { border-bottom-color: currentColor; }
   .row-links a { display: inline-block; margin: 0 14px 6px 0; }
 }
 
+
+/* ---------------- the spider ---------------- */
+
+/* A small 3D spider on a web of its own. Above 1240px it lives in the empty
+   right gutter, fixed, so it never crosses the column. Below that there is no
+   gutter, so it gets a band of its own between the masthead and the page,
+   reserved at a fixed height so nothing shifts when the script arrives. It is
+   decoration with a kill switch: the button stops it, and under reduced motion
+   it is drawn once and never moves. */
+.spider-hud {
+  border-bottom: 1px dashed var(--rule);
+  margin: 0 0 2px;
+}
+
+.spider-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 30px;
+  margin: 0;
+  padding: 8px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--fg-faint);
+}
+.spider-meta .sigil { color: var(--rule); }
+.spider-state { color: var(--fg); }
+
+.spider-kill {
+  margin-left: auto;
+  padding: 2px 9px;
+  min-height: 24px;
+  appearance: none;
+  background: none;
+  border: 1px solid var(--rule);
+  color: var(--fg-dim);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.spider-kill:hover { color: var(--fg); border-color: var(--fg-faint); }
+.spider-kill:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+/* nothing to kill until the script has run */
+.spider-hud:not(.is-live) .spider-kill { display: none; }
+
+.spider-canvas {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+.spider-noscript {
+  margin: 0;
+  padding: 0 0 10px;
+  font-size: 11px;
+  color: var(--fg-faint);
+}
+
+@media (min-width: 1240px) {
+  .spider-hud {
+    position: fixed;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(120px, calc((100vw - 940px) / 2 - 20px), 224px);
+    margin: 0;
+    border: 1px solid var(--rule-soft);
+    background: var(--bg);
+  }
+  .spider-canvas {
+    height: auto;
+    aspect-ratio: 1 / 1.08;
+  }
+  .spider-noscript { display: none; }
+}
+
 /* ---------------- print ---------------- */
 
 @media print {
@@ -652,7 +729,7 @@ h3 a:hover { border-bottom-color: currentColor; }
     --code-bg: #f2f2f2;
   }
   body { padding: 0; max-width: none; font-size: 10pt; }
-  .nav, .links, .skip, .site-footer { display: none; }
+  .nav, .links, .skip, .site-footer, .spider-hud { display: none; }
   .section { padding: 12px 0 0; }
   a { border-bottom: none; }
   .anchor { display: none; }

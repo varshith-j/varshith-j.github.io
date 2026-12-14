@@ -44,6 +44,12 @@
   </nav>
 </header>
 
+<aside class="spider-hud" data-spider aria-label="A spider on its own web">
+  <p class="spider-meta"><span class="sigil" aria-hidden="true">~</span> spider <span class="spider-state" data-spider-status>rest</span><button type="button" class="spider-kill" data-spider-kill aria-pressed="false" aria-label="Stop the animated spider">kill</button></p>
+  <canvas class="spider-canvas" data-spider-canvas width="448" height="300" aria-hidden="true"></canvas>
+  <noscript><p class="spider-noscript">The spider needs a script to move. Nothing else on this page does.</p></noscript>
+</aside>
+
 <main id="main">
 
   <div class="intro">
@@ -75,5 +81,6 @@
   <p><a href="https://github.com/varshith-j/varshith-j.github.io">source for this site</a></p>
 </footer>
 
+<script src="spider.js" defer></script>
 </body>
 </html>

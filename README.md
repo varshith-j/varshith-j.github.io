@@ -2,8 +2,8 @@
 
 Source for https://varshith-j.github.io/.
 
-Static HTML and CSS. No JavaScript, no framework, and no build step on the server. The one font is
-self-hosted, so the page makes no third-party requests at all.
+Static HTML and CSS, plus one small hand-written script for the spider. No framework, no build step
+on the server, and no third-party requests: the one font is self-hosted.
 
 Pushing to `main` publishes. GitHub Pages serves this repository's `main` branch at
 https://varshith-j.github.io/, and a push is usually live within half a minute.
@@ -31,6 +31,9 @@ https://varshith-j.github.io/, and a push is usually live within half a minute.
   top of it.
 - `resume/resume.html` is the source for `Jakkaraju_Varshith_Resume.pdf`, which is what the site
   links. The HTML is marked noindex: it is a build source, not a page.
+- `spider.js` is the spider: a small WebGL creature that walks a web of its own in the margin. It
+  is the only script on the site, it loads `defer`, and every page works with it switched off.
+  Plain ES5 in one file, no library, no network access. See "The spider" below.
 - `404.html` is the not-found page, served by GitHub Pages for any missing path. It uses root-relative
   URLs so it works at any depth.
 - `certificates/` holds the certificate PDFs linked from the Certifications section, and only those.
@@ -74,6 +77,23 @@ and measure lives in the `:root` block at the top of `styles.css`. The screen pa
 only black: there is no light theme and no theme switching, so the page looks the same whatever the
 visitor's device is set to. Print is the one other token set, white paper and dark ink, because
 that is the only place white belongs. Change the tokens, not the rules, to retheme the site.
+
+## The spider
+
+A low-poly spider on a web, drawn in WebGL: eight legs with a two-bone knee, a tetrapod gait, and a
+small state machine that decides for itself when to rest, walk, prowl, drop on a thread and climb
+back up. It does not follow the cursor.
+
+It is decoration, so it is kept out of the way. Above 1240px it sits in the empty right gutter,
+fixed, never over the column. Below that there is no gutter, so it gets a band of its own between
+the masthead and the page, with a fixed height, so nothing moves when the script arrives. It stops
+when it scrolls out of view or the tab is hidden, the `kill` button stops it where it stands, and
+under `prefers-reduced-motion: reduce` it is drawn once and never moves. Print hides it. It is not
+in the accessibility tree, and the only control is a real button with a focus ring.
+
+If you change it, keep three things true: no network requests, nothing drawn over body text or a
+heading, and the frame cost low. It renders at up to 1.25x pixel density and 24 steps a second (8
+while resting) rather than 60, because it is a small dark silhouette and nothing needs more.
 
 ## Preview locally
 
