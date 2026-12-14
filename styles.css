@@ -86,7 +86,6 @@ a {
   /* WCAG 2.2 target size: 24x24 minimum, grown with padding so the type stays the same */
   padding-block: 5px;
 }
-a:hover,
 /* the skip link is for keyboards: off screen until it is focused */
 .skip {
   position: absolute;
@@ -114,6 +113,7 @@ a:hover,
   z-index: 20;
 }
 
+a:hover,
 a:focus-visible { border-bottom-color: currentColor; }
 a:visited { color: var(--link-visited); }
 
