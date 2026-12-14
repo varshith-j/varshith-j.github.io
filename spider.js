@@ -284,7 +284,7 @@
         home: [FEET[li][0], FEET[li][1] * side],
         foot: [FEET[li][0], FEET[li][1] * side, 0],
         from: [0, 0, 0], to: [0, 0, 0],
-        swing: 0, dur: 0.17, group: (li % 2), side: side
+        air: 0, group: (li % 2), side: side
       });
     }
   }
@@ -305,7 +305,7 @@
       var wx = body.x + lg.home[0] * Math.cos(body.yaw) - lg.home[1] * Math.sin(body.yaw);
       var wy = body.y + lg.home[0] * Math.sin(body.yaw) + lg.home[1] * Math.cos(body.yaw);
       lg.foot = [wx, wy, 0];
-      lg.swing = 0;
+      lg.air = 0;
     }
   }
 
@@ -372,51 +372,61 @@
     /* it walks the page plane, and hangs straight down it on a thread */
     body.z = lerp(0.40, -0.55, hang);
     if (hang > 0) body.y = lerp(hangY, hangY - view.dropU, hang);
-    body.bob = Math.sin(now * 1.7) * 0.012 * (1 - hang);
+    /* it rises and settles twice a cycle, once for each set of feet landing */
+    body.bob = Math.sin(phase * Math.PI * 4) * 0.022 * (1 - hang);
   }
+
+  /* One gait cycle is STRIDE creature units of travel. A foot is planted for
+     DUTY of the cycle and swings for the rest, and the eight legs are split
+     into the two diagonal sets, half a cycle apart, so four feet are always
+     down. The phase advances with distance walked rather than with time, so
+     the feet keep pace with the body at any speed instead of being dragged,
+     and each foot stays exactly where it landed while the body passes it. */
+  var STRIDE = 1.1, DUTY = 0.6, LIFT = 0.30, phase = 0;
 
   function gait(dt) {
     var c = Math.cos(body.yaw), s = Math.sin(body.yaw);
     var tuck = hang;
     var sp = Math.hypot(vel.x, vel.y);
-    var fast = sp > 4.2;
-    var stride = 0.34 + sp * 0.06;
-    var lead = Math.min(0.85, 0.42 + sp * 0.07);
-    /* vel carries the speed, so take its direction and lead by a distance */
     var ux = sp > 1e-4 ? vel.x / sp : 0, uy = sp > 1e-4 ? vel.y / sp : 0;
-    var swinging = [0, 0];
-    var i, lg;
-    for (i = 0; i < legs.length; i++) if (legs[i].swing > 0) swinging[legs[i].group] = 1;
+    /* how far the body travels while a foot is in the air, and how far ahead
+       of the hip that foot should land so its whole stance is centred there */
+    var reach = STRIDE * (1 - DUTY);
+    var land = reach + DUTY * STRIDE / 2;
 
-    for (i = 0; i < legs.length; i++) {
-      lg = legs[i];
+    if (sp > 0.05) phase = (phase + sp * dt / STRIDE) % 1;
+
+    for (var i = 0; i < legs.length; i++) {
+      var lg = legs[i];
       var hx = lg.home[0] * (1 - tuck * 0.72), hy = lg.home[1] * (1 - tuck * 0.72);
       var wx = body.x + hx * c - hy * s;
       var wy = body.y + hx * s + hy * c;
       var wz = 0;
       if (tuck > 0.02) wz = lerp(0, body.z - 0.10, tuck);
 
-      if (lg.swing > 0) {
-        lg.swing -= dt / (lg.dur = fast ? 0.08 : 0.17);
-        if (lg.swing <= 0) { lg.swing = 0; lg.foot = lg.to.slice(); }
-        else {
-          var t = 1 - lg.swing;
-          lg.foot[0] = lerp(lg.from[0], lg.to[0], ease(t));
-          lg.foot[1] = lerp(lg.from[1], lg.to[1], ease(t));
-          lg.foot[2] = lerp(lg.from[2], lg.to[2], ease(t)) + Math.sin(Math.PI * t) * 0.13;
-        }
-      } else {
-        var d = Math.hypot(lg.foot[0] - wx, lg.foot[1] - wy);
-        /* the faster it goes, the further ahead the foot has to land, or the
-           legs drag behind the body like a mop */
-        /* at a scuttle the four-leg gait cannot keep up, so any leg that has
-           fallen behind steps rather than dragging */
-        if (d > stride && (fast || !swinging[lg.group])) {
+      var p = (phase + (lg.group ? 0.5 : 0)) % 1;
+      if (sp <= 0.05) {
+        /* standing still: every foot comes down where it is going */
+        if (lg.air) { lg.air = 0; lg.foot = lg.to.slice(); }
+        continue;
+      }
+      if (p > DUTY) {
+        if (!lg.air) {
+          /* lift off from where the foot is and aim for where the body will
+             have got to by the time it lands, one reach ahead again */
+          lg.air = 1;
           lg.from = lg.foot.slice();
-          lg.to = [wx + ux * lead, wy + uy * lead, wz];
-          lg.swing = 1;
-          swinging[lg.group] = 1;
+          lg.to = [wx + ux * land, wy + uy * land, wz];
         }
+        var t = (p - DUTY) / (1 - DUTY);
+        lg.foot[0] = lerp(lg.from[0], lg.to[0], ease(t));
+        lg.foot[1] = lerp(lg.from[1], lg.to[1], ease(t));
+        lg.foot[2] = lerp(lg.from[2], lg.to[2], ease(t)) + Math.sin(Math.PI * t) * LIFT * (1 - tuck);
+      } else if (lg.air) {
+        /* touch down, and stay put while the body walks past */
+        lg.air = 0;
+        lg.foot = lg.to.slice();
+        lg.foot[2] = wz;
       }
     }
   }
@@ -447,8 +457,8 @@
   function resize() {
     var vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
     /* a small creature: about 68 px across on a desktop, 46 on a phone */
-    var span = Math.min(76, Math.max(46, Math.min(vw, vh) * 0.08));
-    var size = Math.round(span * 4.2);
+    var span = Math.min(116, Math.max(76, Math.min(vw, vh) * 0.115));
+    var size = Math.round(span * 2.6);
     /* line art on black: 1.25x is sharp and keeps the pixels down */
     var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     var ppu = span / 2.4;
@@ -474,7 +484,7 @@
     /* the whole viewport, less a leg's reach at the edges */
     view.halfW = Math.max(1, (vw / 2) / ppu - 1.0);
     view.halfH = Math.max(1, (vh / 2) / (view.ky * ppu) - 1.0);
-    view.dropU = Math.min(110, span * 1.6) / (view.ky * ppu);
+    view.dropU = Math.min(96, span * 1.3) / (view.ky * ppu);
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
 
