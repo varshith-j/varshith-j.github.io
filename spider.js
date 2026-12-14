@@ -264,9 +264,8 @@
   var ball = meshBuffers(sphereMesh(10, 14));
   var tube = meshBuffers(tubeMesh(7));
 
-  /* ------------------------------------------------------------------ web */
-
-  var webBuffer = gl.createBuffer(), threadBuffer = gl.createBuffer();
+  /* the one line this thing draws: the thread it hangs from */
+  var threadBuffer = gl.createBuffer();
 
   /* ------------------------------------------------------------- creature */
 
@@ -321,27 +320,17 @@
   /* ------------------------------------------------------- the page itself */
 
   /* The spider reads the page it is crawling on: the heading of the section in
-     view, the nav link for the page you are on, how you are scrolling, and
-     whether the gutter is wide enough to spin a web in. All of it is read on a
-     state change or a scroll, never per frame. */
+     view, the nav link for the page you are on, and how you are scrolling. All
+     of it is read on a state change or a scroll, never per frame. */
   var pending = null;              /* a heading to drop onto on arrival */
   var dropLen = 1.2;               /* how far this drop goes, in units */
   var ride = 0;                    /* impulse from scrolling back up */
   var lastScrollY = window.pageYOffset || 0;
-  var lastScrollAt = Date.now();
-  var webEl = null, webSection = -1, lastCheck = 0;
 
   function px(x, y) {              /* viewport pixels to creature units */
     return { x: (x - view.vw / 2) / view.ppu, y: (view.vh / 2 - y) / (view.ky * view.ppu) };
   }
 
-  function sectionIndex() {
-    var list = document.querySelectorAll('main h2, main h3'), idx = -1, mid = view.vh * 0.5;
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].getBoundingClientRect().top < mid) idx = i;
-    }
-    return idx;
-  }
 
   /* the heading of the section you are reading: the last one that has reached
      the screen, whether or not it is near the top of it */
@@ -400,63 +389,11 @@
     stateLen = 2.4;
   }
 
-  /* ---- the web ---- */
-
-  function gutterWidth() {
-    var col = document.querySelector('main');
-    if (!col) return 0;
-    return Math.max(0, view.vw - col.getBoundingClientRect().right);
-  }
-
-  function spinWeb() {
-    if (webEl || reduced || dead) return false;
-    var size = Math.min(190, Math.floor(gutterWidth() * 0.78));
-    if (size < 130) return false;
-    var c = size / 2, spokes = 11, rings = 5, i, k, d = '';
-    for (i = 0; i < spokes; i++) {
-      var a = (i / spokes) * Math.PI * 2 + 0.27;
-      d += 'M' + c.toFixed(1) + ' ' + c.toFixed(1) + 'L' +
-           (c + Math.cos(a) * (c - 2)).toFixed(1) + ' ' + (c + Math.sin(a) * (c - 2)).toFixed(1);
-    }
-    for (k = 1; k <= rings; k++) {
-      var f = Math.pow(k / rings, 1.2) * (c - 2);
-      for (i = 0; i < spokes; i++) {
-        var a1 = (i / spokes) * Math.PI * 2 + 0.27, a2 = ((i + 1) / spokes) * Math.PI * 2 + 0.27;
-        d += 'M' + (c + Math.cos(a1) * f).toFixed(1) + ' ' + (c + Math.sin(a1) * f).toFixed(1) +
-             'L' + (c + Math.cos(a2) * f).toFixed(1) + ' ' + (c + Math.sin(a2) * f).toFixed(1);
-      }
-    }
-    webEl = document.createElement('div');
-    webEl.className = 'spider-web';
-    webEl.setAttribute('aria-hidden', 'true');
-    webEl.style.width = size + 'px';
-    webEl.style.height = size + 'px';
-    webEl.innerHTML = '<svg viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '">' +
-      '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
-    host.appendChild(webEl);
-    var el = webEl;
-    requestAnimationFrame(function () { if (el) el.classList.add('on'); });
-    var r = webEl.getBoundingClientRect(), p = px(r.left + r.width / 2, r.top + r.height / 2);
-    setState('walk');
-    target = { x: p.x, y: p.y };
-    return true;
-  }
-
-  function takeWebDown() {
-    if (!webEl) return;
-    var el = webEl;
-    webEl = null;
-    el.classList.remove('on');
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800);
-  }
-
   /* the page scrolling back up sends it down the screen */
   window.addEventListener('scroll', function () {
     var y = window.pageYOffset || 0, d = y - lastScrollY;
     lastScrollY = y;
-    lastScrollAt = Date.now();
     if (d < 0) ride = Math.min(2.6, ride + (-d) * 0.6 / (view.ky * view.ppu));
-    if (webEl && Math.abs(d) > 140) takeWebDown();
   }, { passive: true });
 
   function pickTarget() {
@@ -740,7 +677,7 @@
     /* every other array must be off: an enabled array still pointing at the
        last mesh's buffer aborts the draw once that buffer is too small */
     for (var a = 0; a < 4; a++) if (a !== F.aPos) gl.disableVertexAttribArray(a);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf || webBuffer);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.enableVertexAttribArray(F.aPos);
     gl.vertexAttribPointer(F.aPos, 3, gl.FLOAT, false, 0, 0);
     gl.uniformMatrix4fv(F.uProj, false, proj);
@@ -800,16 +737,6 @@
     acc += dt;
     if (acc >= (state === 'rest' ? REST_STEP : state === 'prowl' ? FAST_STEP : STEP)) {
       now += acc;
-      if (now - lastCheck > 1) {
-        lastCheck = now;
-        if (!dead && !reduced && !locked) {
-          var sec = sectionIndex();
-          if (webEl && sec !== webSection) takeWebDown();
-          else if (!webEl && sec >= 0 && Date.now() - lastScrollAt > 7000) {
-            if (spinWeb()) webSection = sec;
-          }
-        }
-      }
       think(acc);
       gait(acc);
       acc = 0;
@@ -870,7 +797,6 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       resize();
-      takeWebDown();
       resetLegs();
       if (!running) frame();
     }, 120);
@@ -883,7 +809,6 @@
       if (dead) {
         /* stop where it stands: the last frame stays on screen, still */
         stop();
-        takeWebDown();
         if (statusEl) statusEl.textContent = 'killed';
         killBtn.textContent = 'revive';
         killBtn.setAttribute('aria-pressed', 'true');
@@ -904,7 +829,6 @@
       at: function (x, y) { body.x = x; body.y = y; resetLegs(); frame(); },
       heading: function () { return startHeadingApproach(); },
       nav: function () { var p = navSpot(); if (!p) return false; setState('walk'); pending = null; stateLen = 14; target = p; return true; },
-      web: function () { return spinWeb(); },
       ride: function (v) { ride = v; },
       segs: function () {
         var out = [], kn = [0, 0, 0], c = Math.cos(body.yaw), s = Math.sin(body.yaw);
@@ -955,7 +879,6 @@
       at: function (x, y) { window.__spiders.forEach(function (c) { c.at(x, y); }); },
       heading: function () { return window.__spiders[0].heading(); },
       nav: function () { return window.__spiders[0].nav(); },
-      web: function () { return window.__spiders[0].web(); },
       ride: function (v) { window.__spiders.forEach(function (c) { c.ride(v); }); },
       step: function (n) { window.__spiders.forEach(function (x) { x.step(n); }); },
       state: function () { return window.__spiders.map(function (x) { return x.state(); }); }
