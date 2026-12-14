@@ -5,10 +5,15 @@ Source for https://varshith-j.github.io/.
 Static HTML and CSS. No JavaScript, no framework, and no build step on the server. The one font is
 self-hosted, so the page makes no third-party requests at all.
 
+Pushing to `main` publishes. GitHub Pages serves this repository's `main` branch at
+https://varshith-j.github.io/, and a push is usually live within half a minute.
+
 ## Files
 
-- `index.html` is the main page. All content is in the file.
-- `tldr.html` is the list of reports, write-ups and projects. It is generated, do not edit it by hand.
+- `index.html` is the main page: work, talks, experience, recognition, skills, certifications,
+  education and contact. All content is in the file.
+- `tldr.html` is the list of reports, write-ups and projects, linked from the nav on both pages. It
+  is generated, do not edit it by hand.
 - `tldr.template.html` is the shell for that page, with `<!-- ENTRIES -->` and `<!-- UPDATED -->`
   markers the build fills in.
 - `data/tldr.json` is the content for the TLDR page. Add an entry there, then run the build.
