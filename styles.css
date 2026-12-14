@@ -83,10 +83,41 @@ a {
   color: var(--link);
   text-decoration: none;
   border-bottom: 1px solid transparent;
+  /* WCAG 2.2 target size: 24x24 minimum, grown with padding so the type stays the same */
+  padding-block: 5px;
 }
 a:hover,
 a:focus-visible { border-bottom-color: currentColor; }
 a:visited { color: var(--link-visited); }
+
+/* a link inside a block of text is underlined, so colour is never the only signal.
+   Link rows and headings keep the quieter hover underline: there the shape of the
+   line already says "link", and underlining every one of them makes the page noisy. */
+.intro p:not(.links) a,
+.row-main p:not(.row-links) a,
+.entry p a,
+.bullets a,
+.skills dd a,
+.tldr-head p a,
+.site-footer p a,
+#contact p:not(.links) a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
+  border-bottom: none;
+}
+.intro p:not(.links) a:hover,
+.row-main p:not(.row-links) a:hover,
+.entry p a:hover,
+.bullets a:hover,
+.skills dd a:hover,
+.tldr-head p a:hover,
+.site-footer p a:hover,
+#contact p:not(.links) a:hover {
+  text-decoration-thickness: 2px;
+  border-bottom: none;
+}
 
 :focus-visible {
   outline: 2px solid var(--link);
@@ -148,7 +179,9 @@ h1 {
   font-size: var(--fs-small);
 }
 .nav a {
-  margin-right: 16px;
+  display: inline-block;
+  padding: 5px 6px;
+  margin-right: 10px;
   white-space: nowrap;
 }
 .nav a[aria-current="page"] {
@@ -172,7 +205,11 @@ h1 {
   margin: 18px 0 0;
   font-size: var(--fs-small);
 }
-.links a { margin-right: 18px; }
+.links a {
+  display: inline-block;
+  padding: 5px 6px;
+  margin-right: 12px;
+}
 
 /* ---------------- sections ---------------- */
 
@@ -189,10 +226,13 @@ h2 {
   color: var(--fg);
   font-weight: 700;
 }
-h2::before {
-  content: "## ";
+/* the ## marker is a span with aria-hidden, not a pseudo-element: generated
+   content is read out by some screen readers, and "number sign number sign"
+   before every heading is noise. */
+h2 .hash {
   color: var(--fg-faint);
   font-weight: 400;
+  margin-right: 0.4em;
 }
 
 h3 {
@@ -202,6 +242,12 @@ h3 {
   color: var(--fg);
   font-weight: 700;
 }
+h2.entry-title {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+}
+
 h3 a { color: var(--link); }
 h3 a:hover { border-bottom-color: currentColor; }
 
@@ -274,7 +320,11 @@ h3 a:hover { border-bottom-color: currentColor; }
   margin: 10px 0 0;
   font-size: var(--fs-small);
 }
-.row-links a { margin-right: 16px; }
+.row-links a {
+  display: inline-block;
+  padding: 5px 6px;
+  margin-right: 10px;
+}
 
 /* a footnote under a section */
 .note {
@@ -336,7 +386,7 @@ h3 a:hover { border-bottom-color: currentColor; }
   margin: 6px 0 14px;
   font-size: 1.1rem;
 }
-.contact-mail a { color: var(--link); }
+.contact-mail a { color: var(--link); display: inline-block; padding: 5px 6px; margin-left: -6px; }
 
 .site-footer {
   margin-top: 36px;
@@ -360,7 +410,7 @@ h3 a:hover { border-bottom-color: currentColor; }
 
 .tldr-head h1 { margin-bottom: 10px; }
 
-.tldr-meta {
+.updated {
   margin: 14px 0 0;
   font-size: var(--fs-small);
   color: var(--fg-faint);
@@ -412,7 +462,6 @@ h3 a:hover { border-bottom-color: currentColor; }
 
   h1 { font-size: 1.6rem; }
   h2 { font-size: 1.2rem; }
-  h2::before { content: "## "; }
 }
 
 @media (max-width: 420px) {

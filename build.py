@@ -24,6 +24,10 @@ OUT = ROOT / "tldr.html"
 ENTRY_MARKER = "<!-- ENTRIES -->"
 UPDATED_MARKER = "<!-- UPDATED -->"
 
+INDEX = ROOT / "index.html"
+INDEX_START = "<!-- UPDATED:START -->"
+INDEX_END = "<!-- UPDATED:END -->"
+
 
 def esc(value):
     return html.escape(str(value), quote=True)
@@ -48,7 +52,7 @@ def render_entry(entry):
         '      <li class="entry">',
         f'        <p class="when">{stamp}</p>',
         '        <div class="row-main">',
-        f'          <h3>{head_title} <span class="kind">{esc(entry.get("type", "entry").lower())}</span></h3>',
+        f'          <h2 class="entry-title">{head_title} <span class="kind">{esc(entry.get("type", "entry").lower())}</span></h2>',
         f"          <p>{esc(entry.get('summary', ''))}</p>",
     ]
 
@@ -87,6 +91,22 @@ def main():
     out = template.replace(ENTRY_MARKER, rendered).replace(UPDATED_MARKER, updated)
     OUT.write_text(out, encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} with {len(entries)} entries")
+
+    stamp_index(updated)
+
+
+def stamp_index(updated):
+    """Put the same date on the homepage, between its markers, so the two pages
+    cannot drift apart. The markers survive, so this can run any number of times."""
+    text = INDEX.read_text(encoding="utf-8")
+    start = text.find(INDEX_START)
+    end = text.find(INDEX_END)
+    if start == -1 or end == -1 or end < start:
+        raise SystemExit(f"{INDEX.name}: the {INDEX_START} and {INDEX_END} markers are missing")
+    stamped = text[: start + len(INDEX_START)] + updated + text[end:]
+    if stamped != text:
+        INDEX.write_text(stamped, encoding="utf-8")
+        print(f"stamped {INDEX.relative_to(ROOT)} with the same date")
 
 
 if __name__ == "__main__":

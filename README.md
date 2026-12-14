@@ -19,6 +19,8 @@ https://varshith-j.github.io/, and a push is usually live within half a minute.
 - `data/tldr.json` is the content for the TLDR page. Add an entry there, then run the build.
 - `build.py` renders `tldr.html` from the template and the JSON. Standard library only.
 - `resume/resume.html` is the source for `Jakkaraju_Varshith_Resume.pdf`.
+- `404.html` is the not-found page, served by GitHub Pages for any missing path. It uses root-relative
+  URLs so it works at any depth.
 - `certificates/` holds the certificate PDFs linked from the Certifications section.
 - `fonts/` holds JetBrains Mono, subset to the characters the pages use: about 5 KB per weight.
   Licence in `fonts/OFL.txt` (SIL Open Font License 1.1). To rebuild the subsets after adding
