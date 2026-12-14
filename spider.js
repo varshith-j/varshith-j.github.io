@@ -730,9 +730,11 @@
   else window.addEventListener('load', function () { idle(boot); }, { once: true });
   }
 
+  /* the shader compiles and the first frames are the only real cost this adds,
+     so they wait until the page has loaded and settled rather than landing in
+     the middle of the first paint */
   function idle(fn) {
-    if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 1500 });
-    else setTimeout(fn, 300);
+    setTimeout(fn, 1600);
   }
 
   if (window.__spiderDebug) {
