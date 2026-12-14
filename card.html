@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<style>
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("fonts/jetbrains-mono-regular.woff2") format("woff2");
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("fonts/jetbrains-mono-bold.woff2") format("woff2");
+    font-weight: 700;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 630px;
+    background: #000;
+    color: #e8d5d0;
+    font-family: "JetBrains Mono", monospace;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 84px;
+    overflow: hidden;
+  }
+  .prompt { margin: 0 0 28px; font-size: 22px; color: #a8918b; }
+  .prompt .sigil { color: #f0503f; }
+  h1 {
+    margin: 0 0 26px;
+    font-size: 76px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: #f0503f;
+  }
+  .line { margin: 0; font-size: 30px; line-height: 1.45; max-width: 34ch; color: #e8d5d0; }
+  .rule { margin: 40px 0 22px; border-top: 1px dashed #43201b; }
+  .url { margin: 0; font-size: 22px; color: #a8918b; }
+</style>
+</head>
+<body>
+  <p class="prompt"><span class="sigil">~</span> whoami</p>
+  <h1>Jakkaraju Varshith</h1>
+  <p class="line">Security researcher. Windows internals, offensive tooling, DFIR.</p>
+  <div class="rule"></div>
+  <p class="url">varshith-j.github.io</p>
+</body>
+</html>

@@ -87,6 +87,33 @@ a {
   padding-block: 5px;
 }
 a:hover,
+/* the skip link is for keyboards: off screen until it is focused */
+.skip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  width: auto;
+  height: auto;
+  margin: 0;
+  left: 12px;
+  top: 12px;
+  padding: 10px 14px;
+  overflow: visible;
+  clip-path: none;
+  background: var(--bg);
+  color: var(--link);
+  border: 1px solid var(--rule);
+  z-index: 20;
+}
+
 a:focus-visible { border-bottom-color: currentColor; }
 a:visited { color: var(--link-visited); }
 
@@ -207,11 +234,30 @@ h3 {
   color: var(--fg);
   font-weight: 700;
 }
-h2.entry-title {
+.entry-title {
   margin: 0;
   font-size: var(--fs-h3);
   line-height: 1.4;
 }
+
+/* one heading per year on the TLDR page: a divider, not a headline */
+h2.year {
+  margin: 34px 0 6px;
+  font-size: 1rem;
+  color: var(--fg-dim);
+  letter-spacing: 0.06em;
+}
+.section > h2.year:first-child { margin-top: 0; }
+
+/* the permalink marker on each TLDR entry */
+.anchor {
+  margin-left: 8px;
+  color: var(--fg-faint);
+  font-weight: 400;
+  font-size: var(--fs-small);
+  opacity: 0.75;
+}
+.anchor:hover, .anchor:focus-visible { opacity: 1; color: var(--link); }
 
 h3 a { color: var(--link); }
 h3 a:hover { border-bottom-color: currentColor; }
@@ -233,6 +279,11 @@ h3 a:hover { border-bottom-color: currentColor; }
 }
 .rows > .row:first-child { border-top: none; padding-top: 0; }
 
+/* the now page is one list with no section heading over it */
+.now-list { padding-top: 22px; }
+.now-list .rows > .row:first-child { border-top: none; }
+.note { margin: 18px 0 0; color: var(--fg-faint); font-size: var(--fs-small); max-width: 62ch; }
+
 .when {
   margin: 0;
   padding-top: 2px;
@@ -248,6 +299,15 @@ h3 a:hover { border-bottom-color: currentColor; }
   color: var(--fg-dim);
   font-size: var(--fs-small);
 }
+
+/* the one line of proof in the masthead, above the fold on a phone */
+.proof {
+  margin: 12px 0 0;
+  font-size: var(--fs-small);
+  color: var(--fg-dim);
+  max-width: 62ch;
+}
+.proof a { color: var(--link); }
 
 .kind {
   color: var(--fg-faint);
@@ -400,6 +460,38 @@ h3 a:hover { border-bottom-color: currentColor; }
 
 .entry-empty p { color: var(--fg-dim); }
 
+/* a long summary is folded behind a native details element: no JavaScript, and
+   it keeps working when the browser has none */
+.entry-more { margin: 4px 0 0; }
+.entry-more summary {
+  cursor: pointer;
+  display: inline-block;
+  padding: 4px 6px;
+  margin-left: -6px;
+  color: var(--fg-faint);
+  font-size: var(--fs-small);
+}
+.entry-more summary:hover { color: var(--fg-dim); }
+.entry-more summary::before {
+  /* an empty box, so nothing extra is announced: generated text is read out
+     by some screen readers */
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-right: 8px;
+  vertical-align: 1px;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 0.12s ease;
+}
+.entry-more[open] summary::before { transform: rotate(90deg); }
+.entry-more p { margin: 6px 0 0; }
+
+/* paper copy of a folded summary: a closed details does not print */
+.entry-print { display: none; }
+
 /* ---------------- responsive ---------------- */
 
 @media (max-width: 720px) {
@@ -456,4 +548,7 @@ h3 a:hover { border-bottom-color: currentColor; }
   .nav, .links, .skip, .site-footer { display: none; }
   .section { padding: 12px 0 0; }
   a { border-bottom: none; }
+  .anchor { display: none; }
+  .entry-more, .entry-lede.is-folded { display: none; }
+  .entry-print { display: block; }
 }

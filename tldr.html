@@ -7,6 +7,50 @@
 <meta name="description" content="Malware analysis reports, research write-ups, projects and tools by Jakkaraju Varshith, in one list.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://varshith-j.github.io/tldr.html">
+<link rel="alternate" type="application/rss+xml" title="Jakkaraju Varshith, TLDR" href="https://varshith-j.github.io/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jakkaraju Varshith">
+<meta property="og:title" content="TLDR | Jakkaraju Varshith">
+<meta property="og:description" content="Reports, write-ups, tools and the projects behind the talks, newest first.">
+<meta property="og:url" content="https://varshith-j.github.io/tldr.html">
+<meta property="og:image" content="https://varshith-j.github.io/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jakkaraju Varshith, security researcher, Windows internals, offensive tooling, DFIR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "TLDR | Jakkaraju Varshith",
+  "url": "https://varshith-j.github.io/tldr.html",
+  "description": "Reports, write-ups, tools and the projects behind the talks, newest first.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Jakkaraju Varshith",
+    "url": "https://varshith-j.github.io/"
+  },
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": 2,
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Project NULL: self-deletion on Windows 11 24H2 and 25H2",
+        "url": "https://varshith-j.github.io/tldr.html#project-null-self-deletion-on-windows-11-24h2-and-25h2"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Advanced PE Static Analyzer",
+        "url": "https://varshith-j.github.io/tldr.html#advanced-pe-static-analyzer"
+      }
+    ]
+  }
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000000'/%3E%3Ctext x='50' y='69' font-family='monospace' font-size='50' font-weight='700' fill='%23f0503f' text-anchor='middle'%3EJV%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="fonts/jetbrains-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,6 +66,7 @@
   <nav class="nav" aria-label="Sections">
     <a href="index.html#work">work</a>
     <a href="tldr.html" aria-current="page">tldr</a>
+    <a href="now.html">now</a>
     <a href="index.html#talks">talks</a>
     <a href="index.html#experience">experience</a>
     <a href="index.html#skills">skills</a>
@@ -41,12 +86,18 @@
   </div>
 
   <section class="section">
+    <h2 class="year"><span class="hash" aria-hidden="true">##</span>2026</h2>
     <ul class="entry-list">
-      <li class="entry">
+      <li class="entry" id="project-null-self-deletion-on-windows-11-24h2-and-25h2">
         <p class="when"><time datetime="2026-10-12">2026/10/12</time></p>
         <div class="row-main">
-          <h2 class="entry-title"><a href="https://github.com/Varshith-JV-1410/Project-NULL">Project NULL: self-deletion on Windows 11 24H2 and 25H2</a> <span class="kind">research</span></h2>
-          <p>One piece of work in two forms. Project NULL is the research and the tooling: Windows 11 24H2 broke the standard self-deletion technique, so files looked deleted but stayed recoverable, and the repo carries the POSIX-semantics method that still removes a file completely, with a forensic check that it is really gone and detection guidance for defenders. Phantom Code is the Nullcon Goa 2026 talk that presented it, with Vivek Joshi: what changed in the NTFS driver, and how the deletion chains into stealth injection.</p>
+          <h3 class="entry-title"><a href="https://github.com/Varshith-JV-1410/Project-NULL">Project NULL: self-deletion on Windows 11 24H2 and 25H2</a> <span class="kind">research</span><a class="anchor" href="#project-null-self-deletion-on-windows-11-24h2-and-25h2" aria-label="Permalink to Project NULL: self-deletion on Windows 11 24H2 and 25H2">#</a></h3>
+          <p class="entry-lede is-folded">One piece of work in two forms. Project NULL is the research and the tooling: Windows 11 24H2 broke the standard self-deletion technique, so files looked deleted but stayed recoverable, and the repo carries the POSIX-semantics method that still removes a file completely, with a forensic check that it is really gone and detection guidance for defenders.</p>
+          <details class="entry-more">
+            <summary>Read the rest</summary>
+            <p>Phantom Code is the Nullcon Goa 2026 talk that presented it, with Vivek Joshi: what changed in the NTFS driver, and how the deletion chains into stealth injection.</p>
+          </details>
+          <p class="entry-print">One piece of work in two forms. Project NULL is the research and the tooling: Windows 11 24H2 broke the standard self-deletion technique, so files looked deleted but stayed recoverable, and the repo carries the POSIX-semantics method that still removes a file completely, with a forensic check that it is really gone and detection guidance for defenders. Phantom Code is the Nullcon Goa 2026 talk that presented it, with Vivek Joshi: what changed in the NTFS driver, and how the deletion chains into stealth injection.</p>
           <p class="stack">Windows internals · Evasion · C++ · Python</p>
           <p class="row-links">
             <a href="https://github.com/Varshith-JV-1410/Project-NULL">the repo</a>
@@ -55,11 +106,14 @@
           </p>
         </div>
       </li>
-      <li class="entry">
+    </ul>
+    <h2 class="year"><span class="hash" aria-hidden="true">##</span>2025</h2>
+    <ul class="entry-list">
+      <li class="entry" id="advanced-pe-static-analyzer">
         <p class="when"><time datetime="2025-02-20">2025/02/20</time></p>
         <div class="row-main">
-          <h2 class="entry-title"><a href="https://github.com/Varshith-JV-1410/Malware_Analysis_Tool">Advanced PE Static Analyzer</a> <span class="kind">tool</span></h2>
-          <p>A desktop tool for the first static pass on a Windows executable: hashes, PE headers and sections, strings, hex view, YARA rule matching and a VirusTotal lookup by hash, in one window and without running the file.</p>
+          <h3 class="entry-title"><a href="https://github.com/Varshith-JV-1410/Malware_Analysis_Tool">Advanced PE Static Analyzer</a> <span class="kind">tool</span><a class="anchor" href="#advanced-pe-static-analyzer" aria-label="Permalink to Advanced PE Static Analyzer">#</a></h3>
+          <p class="entry-lede">A desktop tool for the first static pass on a Windows executable: hashes, PE headers and sections, strings, hex view, YARA rule matching and a VirusTotal lookup by hash, in one window and without running the file.</p>
           <p class="stack">Malware analysis · Python · YARA</p>
           <p class="row-links">
             <a href="https://github.com/Varshith-JV-1410/Malware_Analysis_Tool">the repo</a>
