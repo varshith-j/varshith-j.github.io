@@ -45,9 +45,10 @@ link becomes the title link. Entries are sorted newest first.
 ## Look and feel
 
 One monospace family, a single left-aligned column, and rules rather than boxes. All colour, type
-and measure lives in the `:root` block at the top of `styles.css`; the light theme is the same
-tokens inside `prefers-color-scheme: light`, and print is a third token set. Change the tokens, not
-the rules, to retheme the site.
+and measure lives in the `:root` block at the top of `styles.css`. The screen palette is black and
+only black: there is no light theme and no theme switching, so the page looks the same whatever the
+visitor's device is set to. Print is the one other token set, white paper and dark ink, because
+that is the only place white belongs. Change the tokens, not the rules, to retheme the site.
 
 ## Preview locally
 

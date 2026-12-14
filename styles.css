@@ -5,8 +5,9 @@
    here (about 5 KB per weight), so there is no third-party request
    and no web font swap. Licence: SIL Open Font License 1.1,
    fonts/OFL.txt.
-   Every colour, size and measure is a token in :root, so a new theme
-   is a token swap.
+   Every colour, size and measure is a token in :root. There is one
+   screen palette, black, whatever the visitor's device is set to, and
+   one for print, where paper is white.
    --------------------------------------------------------------- */
 
 @font-face {
@@ -53,23 +54,6 @@
   --label: 132px;
   --gap: 24px;
   --pad-x: 20px;
-}
-
-/* the deliberate light counterpart, same structure, ink on paper */
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #fdf8f7;
-    --fg: #1a0d0b;
-    --fg-body: #2a1a17;
-    --fg-dim: #5e4340;
-    --fg-faint: #6e4f4b;
-    --link: #8f1f16;
-    --link-visited: #6f150f;
-    --rule: #e7d9d5;
-    --rule-soft: #f0e6e3;
-    --code-bg: #f4eae7;
-    --mark: #f4eae7;
-  }
 }
 
 *,
@@ -439,6 +423,9 @@ h3 a:hover { border-bottom-color: currentColor; }
 /* ---------------- print ---------------- */
 
 @media print {
+  /* paper is white: this is the one place the dark canvas is turned off */
+  html { color-scheme: light; }
+
   :root {
     --bg: #fff;
     --fg: #111;
