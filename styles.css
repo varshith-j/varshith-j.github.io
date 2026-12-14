@@ -625,5 +625,7 @@ h3 a:hover { border-bottom-color: currentColor; }
   a { border-bottom: none; }
   .anchor { display: none; }
   .entry-more, .entry-lede.is-folded { display: none; }
+  /* paper gets the name once, never a copy caught mid-glitch */
+  .slice { display: none; }
   .entry-print { display: block; }
 }
