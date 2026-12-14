@@ -617,6 +617,9 @@
 
   /* ------------------------------------------------------------- lifecycle */
 
+  /* Everything below runs after the page has loaded and gone idle, so the
+     spider never competes with the text for the main thread. */
+  function boot() {
   resize();
   resetLegs();
   target = pickTarget();
@@ -686,6 +689,15 @@
       }
     });
   }
+  }
+
+  if (document.readyState === 'complete') idle(boot);
+  else window.addEventListener('load', function () { idle(boot); }, { once: true });
+  }
+
+  function idle(fn) {
+    if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 1500 });
+    else setTimeout(fn, 300);
   }
 
   if (window.__spiderDebug) {
