@@ -27,10 +27,12 @@ https://varshith-j.github.io/, and a push is usually live within half a minute.
 - `build.py` renders `tldr.html` and `feed.xml` from the template and the JSON, and stamps the same
   date on the homepage. Standard library only. The site's absolute URL is the `SITE` constant at the
   top of it.
-- `resume/resume.html` is the source for `Jakkaraju_Varshith_Resume.pdf`.
+- `resume/resume.html` is the source for `Jakkaraju_Varshith_Resume.pdf`, which is what the site
+  links. The HTML is marked noindex: it is a build source, not a page.
 - `404.html` is the not-found page, served by GitHub Pages for any missing path. It uses root-relative
   URLs so it works at any depth.
-- `certificates/` holds the certificate PDFs linked from the Certifications section.
+- `certificates/` holds the certificate PDFs linked from the Certifications section, and only those.
+  A certificate the site does not link does not belong in a public repository.
 - `fonts/` holds JetBrains Mono, subset to the characters the pages use: about 5 KB per weight.
   Licence in `fonts/OFL.txt` (SIL Open Font License 1.1). To rebuild the subsets after adding
   characters, subset from the upstream release:

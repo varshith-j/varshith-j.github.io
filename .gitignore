@@ -1,0 +1,13 @@
+# This repository is the published site: GitHub Pages serves what is on main, so
+# the generated tldr.html and feed.xml are tracked on purpose and must not be
+# ignored. Everything below is cruft that should never reach a public repo.
+
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+*.swp
+*~
+.idea/
+.vscode/
